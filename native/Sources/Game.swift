@@ -667,7 +667,7 @@ final class Game: ObservableObject {
             let found = FlightGear.find(folder); var good: [(FlightGear.Craft, Model)] = [], why = found.isEmpty ? "There is no FlightGear aircraft in that folder" : found.count > 12 ? "That folder holds \(found.count) aircraft. Choose one aircraft's own folder" : ""
             if found.count <= 12 { for u in found { do { good.append(try r.guest(u)); if good.count > 1 { good[good.count - 2].1.parts = [] } } catch { why = error.localizedDescription } } }
             let result = good, note = why
-            await MainActor.run {
+            await MainActor.run { [weak self] in
                 guard let self else { return }
                 for (c, _) in result { if let i = self.hangar.firstIndex(where: { $0.path == c.path }) { self.hangar[i] = c } else { self.hangar.append(c) } }
                 self.hangarNote = result.isEmpty ? note : ""
@@ -709,7 +709,7 @@ final class Game: ObservableObject {
             if let b = back { let at = D3(b.pos[0], b.pos[1], b.pos[2]), l = Local(at), ahead = D3(b.f[0], b.f[1], b.f[2]); lon = l.lon; lat = l.lat; hdg = atan2(dot(ahead, l.east), dot(ahead, l.north)) / rad }
             let ground = await self.globe.sample([(lon, lat)], level: strip != nil ? 14 : 12)[0]
             let rings = racing ? (old != nil ? old! : await self.makeCourse(p, spec)) : []
-            await MainActor.run {
+            await MainActor.run { [lon, lat, hdg] in
                 guard id == self.flight else { return }
                 guard self.globe.ground(lon: lon, lat: lat) != nil else { return self.present(.error, "Could not load this place", "Skybound streams its imagery and terrain, so it needs an internet connection, or a place saved under Offline areas.") }
                 self.race = racing ? Race(key: key, rings: rings) : nil

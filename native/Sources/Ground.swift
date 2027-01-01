@@ -6,7 +6,7 @@ import Metal
 import simd
 
 /// Downloads vector map tiles from OpenFreeMap. Main thread.
-final class VectorTiles {
+final class VectorTiles: @unchecked Sendable { // changed only on the main thread
     private let session: URLSession
     private var template: String?, busy = false, retry = 0.0, waiters: [() -> Void] = []
     private var asked: [TileKey: [(Data?, Bool) -> Void]] = [:]

@@ -45,7 +45,7 @@ final class CityTile {
     }
 }
 
-final class City {
+final class City: @unchecked Sendable { // its work queue hands everything back to the main thread
     static let credit = "Buildings, water and trees: OpenStreetMap contributors, OpenMapTiles, OpenFreeMap", level = 14
     let globe: Globe, device: MTLDevice
     private let queue: MTLCommandQueue

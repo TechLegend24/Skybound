@@ -118,7 +118,7 @@ struct Source {
     }
 }
 
-final class Globe {
+final class Globe: @unchecked Sendable { // changed only on the main thread
     static let quads = 32, side = quads + 1
     static let elevationCredit = "Elevation: Terrain Tiles (Mapzen, SRTM, USGS 3DEP and others) on AWS"
     let device: MTLDevice
@@ -441,8 +441,8 @@ final class Globe {
             }
         }
         if key.z >= 3 { masks.need(GroundMask.key(key)) { mask = $0; finish() } } else { finish() }
-        heightData(key) { [self] data in
-            work.async { [self] in
+        heightData(key) { data in
+            self.work.async {
                 var got: HeightTile?
                 if let data { got = Self.decodeHeight(key, data) }
                 DispatchQueue.main.async { tile = got; finish() }

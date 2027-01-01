@@ -309,8 +309,8 @@ final class Renderer {
         while work > 0, let t = j.tiles.popLast() {
             var u = cityU(t, n.centre, 1); let a = t.amount(Float(texel * 3)); work -= a.walls * 2 + a.roofs / 3 + 4000
             e.setVertexBytes(&u, length: MemoryLayout<CityU>.stride, index: 1)
-            e.setRenderPipelineState(wallShadowP); e.setVertexBuffer(t.walls, offset: 0, index: 0); e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: a.walls * 6)
-            e.setRenderPipelineState(roofShadowP); e.setVertexBuffer(t.roofs, offset: 0, index: 0); e.drawIndexedPrimitives(type: .triangle, indexCount: a.roofs, indexType: .uint32, indexBuffer: t.roofIndex!, indexBufferOffset: 0)
+            if a.walls > 0 { e.setRenderPipelineState(wallShadowP); e.setVertexBuffer(t.walls, offset: 0, index: 0); e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: a.walls * 6) } // a tile may have none, and a draw of nothing stops Xcode's graphics checker
+            if a.roofs > 0 { e.setRenderPipelineState(roofShadowP); e.setVertexBuffer(t.roofs, offset: 0, index: 0); e.drawIndexedPrimitives(type: .triangle, indexCount: a.roofs, indexType: .uint32, indexBuffer: t.roofIndex!, indexBufferOffset: 0) }
         }
         if work > 0, !j.woods.isEmpty {
             e.setRenderPipelineState(treeShadowP)
