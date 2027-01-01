@@ -548,7 +548,7 @@ final class Renderer {
             for n in atOnce ? [] : globe.drawn {
                 guard let mesh = n.mesh, let tex = n.texture else { continue }
                 let fade = n.parentTexture == nil ? 1 : Float(clamp((now - n.shownAt) / 0.4, 0, 1))
-                var u = TileU(offset: F4(F3(n.centre - s.camera.pos), fade), parentUV: n.parentUV, maskUV: n.maskUV, size: F4(Float(n.key.metres), n.grain, 0, 0))
+                var u = TileU(offset: F4(F3(n.centre - s.camera.pos), fade), parentUV: n.parentUV, maskUV: n.maskUV, size: F4(Float(n.key.metres), n.grain, globe.refine ? 1 : 0, 0))
                 e.setVertexBuffer(mesh, offset: 0, index: 0)
                 e.setVertexBytes(&u, length: MemoryLayout<TileU>.stride, index: 1); e.setFragmentBytes(&u, length: MemoryLayout<TileU>.stride, index: 1)
                 e.setFragmentTexture(tex, index: 0); e.setFragmentTexture(n.parentTexture ?? tex, index: 1); e.setFragmentTexture(n.mask?.texture ?? blank, index: 6); if s.lit > 0.01 { e.setFragmentTexture(n.mask?.lights ?? blank, index: 7) }
@@ -684,7 +684,7 @@ final class Renderer {
         for t in globe.drawn where n < most {
             guard let mesh = t.mesh, let tex = t.texture else { continue }
             let old = t.parentTexture, mask = t.mask?.texture ?? blank, street = s.lit > 0.01 ? t.mask?.lights ?? blank : blank
-            list[n] = TileA(u: TileU(offset: F4(F3(t.centre - s.camera.pos), old == nil ? 1 : Float(clamp((now - t.shownAt) / 0.4, 0, 1))), parentUV: t.parentUV, maskUV: t.maskUV, size: F4(Float(t.key.metres), t.grain, 0, 0)),
+            list[n] = TileA(u: TileU(offset: F4(F3(t.centre - s.camera.pos), old == nil ? 1 : Float(clamp((now - t.shownAt) / 0.4, 0, 1))), parentUV: t.parentUV, maskUV: t.maskUV, size: F4(Float(t.key.metres), t.grain, globe.refine ? 1 : 0, 0)),
                             mesh: mesh.gpuAddress, tex: tex.gpuResourceID, parent: (old ?? tex).gpuResourceID, mask: mask.gpuResourceID, street: street.gpuResourceID)
             uses.append(mesh); uses.append(tex); uses.append(mask); if let old { uses.append(old) }; if street !== blank { uses.append(street) }; n += 1
         }

@@ -94,7 +94,7 @@ final class Offline: ObservableObject, @unchecked Sendable {
         p.maps = wide + fine(); while p.maps.count > mostMaps, near > 1000 { near *= 0.94; p.fewer = true; p.maps = wide + fine() } // far north the squares are small, so the buildings stop sooner
         return p
     }
-    static func usgs(_ lon: Double, _ lat: Double) -> Bool { Source.named("usgs").layers.contains { l in l.box.map { lon > $0.w && lon < $0.e && lat > $0.s && lat < $0.n } ?? false } }
+    static func usgs(_ lon: Double, _ lat: Double) -> Bool { Source.named("usgs").layers.contains { l in l.url.contains("nationalmap") && (l.box.map { lon > $0.w && lon < $0.e && lat > $0.s && lat < $0.n } ?? false) } }
     /// About how much it takes on disk, in megabytes.
     static func megabytes(_ p: Plan) -> Double { (Double(p.pictures.count) * (p.pictures.last?.z ?? 0 > 14 ? 32 : 14) + Double(p.heights.count) * 65 + min(Double(p.maps.count) * 14, 48_000)) / 1000 }
 

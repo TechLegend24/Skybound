@@ -76,6 +76,7 @@ struct Surroundings { var up: D3, alt: Double, ground: Double?, slope = 0.0, win
 /// How well a landing went, out of 100.
 struct Landing {
     static let gentle = 1.53 // 300 feet a minute, what airline pilots call a normal landing
+    var tailStrike = false
     var sink = 0.0, along = 0.0, right = 0.0, off = 0.0, bounces = 0, runway = "", cross = 0.0 /* wind across the runway, more than 0 from the left */, strict = false // strict: marked as in the harder landing challenges. metres a second, metres past the runway's end, metres off its centre, degrees off its direction
     var parts: [(String, Int, Int)] {
         func part(_ most: Double, _ error: Double, _ free: Double, _ worst: Double) -> Int { Int((most * clamp(1 - (error - free) / (worst - free), 0, 1)).rounded()) }
@@ -83,7 +84,16 @@ struct Landing {
         return [("Softness", max(0, (strict ? part(40, sink, 1.0, 2.8) - 14 * bounces : part(40, sink, Landing.gentle, 5) - 8 * bounces)), 40), ("Centreline", on ? part(25, abs(right), 1.5, strict ? 8 : 16) : 0, 25),
                 ("Touchdown spot", on ? part(25, abs(along - Approach.touch), strict ? 30 : 60, strict ? 180 : 500) : 0, 25), ("Straightness", on ? part(10, abs(off), 2, strict ? 8 : 14) : 0, 10)]
     }
-    var total: Int { parts.reduce(0) { $0 + $1.1 } }
+    var total: Int { max(0, parts.reduce(0) { $0 + $1.1 } - (tailStrike ? 20 : 0)) } // a tail strike costs 20
+}
+
+extension Spec {
+    /// How far the nose may point up with the wheels on the ground before the tail touches it, in degrees. None for tail-wheel aircraft, which sit on theirs.
+    var tailClearance: Double? {
+        guard tail == 0 else { return nil }
+        if let a = ["a320": 11.7, "b738": 11, "b789": 10, "b744": 12.5, "a388": 13.5, "b77w": 9, "conc": 15][type] { return a }
+        return id == "airliner" ? 11.5 : 15.5
+    }
 }
 
 struct Aircraft {
@@ -100,6 +110,7 @@ struct Aircraft {
     var crashed: String?
     var hopped = false // in the air because the ground fell away or threw it up, for the first seconds
     var touchdown: Double?
+    var tailStrike = false, tailDown = false // tailStrike: set the moment the tail first touches. tailDown: still touching, so it is told once
     /// Airliners whose engine sleeves slide back after landing. reverse: how far open they are now. It only shows, and does not change how the aircraft slows.
     static let reversers: Set<String> = ["b738", "a320", "b789", "b744", "a388", "b77w"]
     var reverse = 0.0, slowing = false
@@ -242,6 +253,10 @@ struct Aircraft {
         // Ground
         guard let ground = env.ground else { return }
         let wheels = ground + spec.gearHeight * (gearPos > 0.95 || onGround ? 1 : 0.45)
+        let tipped = asin(clamp(dot(f, up), -1, 1)) - atan(env.slope)
+        if let limit = spec.tailClearance, gearPos > 0.95, env.alt < wheels + 0.6 {
+            if tipped > limit * rad { if !tailDown { tailStrike = true; tailDown = true } } else if tipped < (limit - 2) * rad { tailDown = false }
+        } else if env.alt > wheels + 3 { tailDown = false }
         let climb = dot(vel, up), slope = env.slope, vHoriz = length(reject(vel, up)), rolling = ias < spec.vs * 0.8 // too slow for the wings to carry it
         func soaked(_ v: Double) -> Double { rolling ? min(v, 1.5) : v } // at taxi speed the wheels soak up a bump rather than throw the aircraft off it
         if onGround {

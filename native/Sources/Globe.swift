@@ -70,12 +70,23 @@ final class Node {
 struct Source {
     let id: String, name: String, credit: String
     var layers: [Layer] = []
-    struct Layer { let url: String, max: Int; var box: (w: Double, s: Double, e: Double, n: Double)?; var needsKey = false, min = 8 } // min: the regional servers are slow, so Sentinel-2 covers the distance
+    struct Layer { let url: String, max: Int; var box: (w: Double, s: Double, e: Double, n: Double)?; var needsKey = false, min = 8; var credit = "", patchy = false, fresh = false } // patchy: blank outside its country, so even partly blank pictures are passed over. fresh: the service asks that copies not be kept past their date // min: the regional servers are slow, so Sentinel-2 covers the distance
 
     static func arcgis(_ u: String) -> String { u + "/tile/{z}/{y}/{x}" }
     static let eoxCredit = "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0"
     /// The cloudless Sentinel-2 map covers the world, about 10 m to a point. Nothing finer exists, so closer views stretch it.
     static let sentinel = Layer(url: "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg", max: 14, min: 0)
+    /// National aerial photographs whose terms allow them to be shown with credit and no account. Smallest countries first, as the boxes overlap.
+    static let national: [Layer] = [
+        Layer(url: "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg", max: 19, box: (5.9, 45.8, 10.5, 47.85), min: 12, credit: "© swisstopo", patchy: true, fresh: true),
+        Layer(url: "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/{z}/{y}/{x}.jpeg", max: 19, box: (9.5, 46.35, 17.2, 49.05), min: 12, credit: "basemap.at (CC BY 4.0)", patchy: true),
+        Layer(url: "https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_ortho25/EPSG:3857/{z}/{x}/{y}.jpeg", max: 19, box: (3.3, 50.75, 7.25, 53.6), min: 12, credit: "PDOK / Beeldmateriaal Nederland (CC BY 4.0)", patchy: true),
+        Layer(url: "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}", max: 19, box: (-5.2, 41.3, 9.6, 51.15), min: 12, credit: "IGN-F, France (Licence Ouverte 2.0)", patchy: true),
+        Layer(url: "https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&layer=OI.OrthoimageCoverage&style=default&format=image/jpeg&tilematrixset=GoogleMapsCompatible&tilematrix={z}&tilerow={y}&tilecol={x}", max: 19, box: (-9.4, 35.9, 4.4, 43.85), min: 12, credit: "PNOA, CC BY 4.0 scne.es", patchy: true),
+        Layer(url: "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg", max: 18, box: (129, 30, 146, 45.6), min: 14, credit: "GSI Japan (地理院タイル, processed)", patchy: true),
+    ]
+    /// A tile address typed in Options. Only a secure one with the three places to fill in.
+    static func usable(_ address: String) -> Bool { address.hasPrefix("https://") && ["{z}", "{x}", "{y}"].allSatisfy(address.contains) }
     /// One picture of a stretch of ground, in Web Mercator metres: the Geological Survey's in the USA, Sentinel-2 elsewhere.
     static func still(_ x0: Double, _ y0: Double, _ x1: Double, _ y1: Double, _ w: Int, _ h: Int) -> URL {
         let lon = (x0 + x1) / 2 / 20_037_508.34 * 180, lat = atan(sinh((y0 + y1) / 2 / 6_378_137)) * 180 / .pi, box = "\(x0),\(y0),\(x1),\(y1)"
@@ -83,20 +94,28 @@ struct Source {
         return URL(string: "https://tiles.maps.eox.at/wms?service=WMS&version=1.1.1&request=GetMap&layers=s2cloudless-2025_3857&styles=&srs=EPSG:3857&bbox=\(box)&width=\(w)&height=\(h)&format=image/jpeg")!
     }
     static let all: [Source] = [
-        Source(id: "usgs", name: "USGS in the USA, Sentinel-2 elsewhere", credit: "Imagery: U.S. Geological Survey; " + eoxCredit, layers: [
+        Source(id: "usgs", name: "National aerial where open, Sentinel-2 elsewhere", credit: "Imagery: U.S. Geological Survey; " + eoxCredit, layers: national + [
             Layer(url: arcgis("https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer"), max: 16, box: (-125, 24.4, -66.9, 49.4)),
             Layer(url: arcgis("https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer"), max: 16, box: (-170, 54.5, -130, 71.5)),
             Layer(url: arcgis("https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer"), max: 16, box: (-160.6, 18.8, -154.7, 22.4)),
             sentinel]),
+        Source(id: "custom", name: "Your own tile address", credit: "Imagery: from your own tile address; " + eoxCredit, layers: [sentinel]),
         Source(id: "sentinel", name: "Sentinel-2 cloudless everywhere", credit: "Imagery: " + eoxCredit, layers: [sentinel]),
-        Source(id: "anz", name: "Australia and New Zealand aerial", credit: "Imagery: State of Queensland and Planet Labs, State of Tasmania (CC BY-NC-ND), NSW Department of Customer Service, LINZ (CC BY 4.0); " + eoxCredit, layers: [
-            Layer(url: arcgis("https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Imagery/MapServer"), max: 19, box: (140.9, -37.6, 153.7, -28.1), min: 15),
-            Layer(url: arcgis("https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer"), max: 19, box: (137.9, -29.2, 153.7, -9.9), min: 15),
+        Source(id: "anz", name: "Tasmania and New Zealand aerial", credit: "Imagery: State of Tasmania (CC BY-NC-ND), LINZ (CC BY 4.0); " + eoxCredit, layers: [
             Layer(url: arcgis("https://services.thelist.tas.gov.au/arcgis/rest/services/Basemaps/Orthophoto/MapServer"), max: 18, box: (143.7, -43.8, 148.6, -39.4), min: 15),
             Layer(url: "https://basemaps.linz.govt.nz/v1/tiles/aerial/WebMercatorQuad/{z}/{x}/{y}.webp?api={key}", max: 19, box: (166, -47.5, 179, -34), needsKey: true, min: 15),
             sentinel]),
     ]
     static func named(_ id: String) -> Source { all.first { $0.id == id } ?? all[0] }
+    /// What to print on screen: the makers of the maps that cover the ground here and a little around, and of the world map.
+    func credit(_ lon: Double, _ lat: Double) -> String {
+        var names: [String] = []
+        for l in layers where !l.credit.isEmpty {
+            if let b = l.box, lon < b.w - 0.5 || lon > b.e + 0.5 || lat < b.s - 0.5 || lat > b.n + 0.5 { continue }
+            if !names.contains(l.credit) { names.append(l.credit) }
+        }
+        return id == "usgs" ? "Imagery: " + (names + [Source.eoxCredit]).joined(separator: "; ") : credit
+    }
 }
 
 final class Globe {
@@ -120,10 +139,13 @@ final class Globe {
     var around = true // also load the land out of view, for its shadows
     private(set) var generation = 0
     var finest = 19 // no squares smaller than this
+    var refine = true // sharpen the photos and add fine ground texture as they are drawn
     private(set) var pending = 0
     private(set) var drawn: [Node] = []
     var source = Source.all[0] { didSet { if source.id != oldValue.id { reset() } } }
     var linzKey = "" { didSet { if linzKey != oldValue && source.id == "anz" { reset() } } }
+    var custom = "" { didSet { if custom != oldValue && source.id == "custom" { reset() } } }
+    private let unkept = URLSession(configuration: .ephemeral) // for your own address: whether copies may be kept is not known, so none are
     private var grain: [TileKey: Float] = [:] // metres of ground behind the smallest thing a picture really shows, where that is coarse
     var detail = 1.15 // screen pixels per picture pixel before a sharper tile is used
     let maxInFlight = 48, maxNodes = 2200 // room for what other views have just shown
@@ -327,22 +349,27 @@ final class Globe {
     private func online(_ key: TileKey, _ done: @escaping (MTLTexture?, Bool) -> Void) {
         let c = key.centre
         var urls: [String] = []
+        let own = source.id == "custom" && Source.usable(custom)
+        if own { urls.append(custom) }
+        var patchy = Set<String>(), fresh = Set<String>()
         for l in source.layers where key.z <= l.max && (!l.needsKey || !linzKey.isEmpty) {
             if let b = l.box, c.lon < b.w || c.lon > b.e || c.lat < b.s || c.lat > b.n { continue }
             if l.box != nil && key.z < l.min { continue }
-            urls.append(l.url)
+            urls.append(l.url); if l.patchy { patchy.insert(l.url) }; if l.fresh { fresh.insert(l.url) }
         }
         func attempt(_ i: Int) {
             guard i < urls.count else { DispatchQueue.main.async { done(nil, true) }; return }
             let s = urls[i].replacingOccurrences(of: "{z}", with: "\(key.z)").replacingOccurrences(of: "{x}", with: "\(key.x)").replacingOccurrences(of: "{y}", with: "\(key.y)")
                 .replacingOccurrences(of: "{key}", with: linzKey.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")
-            session.dataTask(with: URL(string: s)!) { [self] data, response, error in
+            guard let address = URL(string: s) else { attempt(i + 1); return }
+            var ask = URLRequest(url: address); if fresh.contains(urls[i]) { ask.cachePolicy = .useProtocolCachePolicy }
+            (own && i == 0 ? unkept : session).dataTask(with: ask) { [self] data, response, error in
                 let code = (response as? HTTPURLResponse)?.statusCode ?? 0; Offline.shared.heard(code != 0)
                 if error != nil || code >= 500 || code == 0 { DispatchQueue.main.async { done(nil, false) }; return }
                 guard code == 200, let data else { attempt(i + 1); return }
                 work.async { [self] in
                     decodeSlots.wait(); defer { decodeSlots.signal() }
-                    guard let p = Self.pixels(data, rejectBlank: i < urls.count - 1) else { attempt(i + 1); return }
+                    guard let p = Self.pixels(data, rejectBlank: i < urls.count - 1, patchy: patchy.contains(urls[i])) else { attempt(i + 1); return }
                     guard let t = makeTexture(p.px, p.w, p.h) else { attempt(i + 1); return }
                     DispatchQueue.main.async { [self] in if key.z < 15 { grain[key] = Float(key.metres / Double(p.w)) }; done(t, false) }
                 }
@@ -353,7 +380,7 @@ final class Globe {
 
     private static let sRGB = CGColorSpace(name: CGColorSpace.sRGB)!
     func makeTexture(_ data: Data) -> MTLTexture? { Self.pixels(data, rejectBlank: false).flatMap { makeTexture($0.px, $0.w, $0.h) } }
-    private static func pixels(_ data: Data, rejectBlank: Bool) -> (px: [UInt8], w: Int, h: Int)? {
+    private static func pixels(_ data: Data, rejectBlank: Bool, patchy: Bool = false) -> (px: [UInt8], w: Int, h: Int)? {
         guard let src = CGImageSourceCreateWithData(data as CFData, nil), let img = CGImageSourceCreateImageAtIndex(src, 0, nil) else { return nil }
         let w = img.width, h = img.height
         var px = [UInt8](repeating: 0, count: w * h * 4)
@@ -363,7 +390,7 @@ final class Globe {
             var clear = 0, white = 0
             for i in stride(from: 0, to: px.count, by: 4 * 97) { if px[i + 3] < 250 { clear += 1 } else if px[i] > 252 && px[i + 1] > 252 && px[i + 2] > 252 { white += 1 } }
             let n = px.count / (4 * 97)
-            if clear > n / 50 || white > n * 9 / 10 { return nil }
+            if clear > n / 50 || white > (patchy ? n / 8 : n * 9 / 10) { return nil }
         }
         return (px, w, h)
     }

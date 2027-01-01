@@ -13,6 +13,18 @@ func run(_ a: inout Aircraft, _ e: inout Surroundings, _ secs: Double, assist: B
     var t = 0.0
     while t < secs && a.crashed == nil { let s = f(&a, e); a.step(s, dt, &e, assist: assist); t += dt }
 }
+// Tail strike: the nose held too high with the wheels on the ground
+do {
+    func roll(_ s: Spec, _ pull: Double) -> Bool {
+        var (a, e) = start(s, s.gearHeight, speed: s.vs * 0.95, throttle: 1, ground: true), struck = false
+        run(&a, &e, 8) { a, _ in struck = struck || a.tailStrike; return Stick(pitch: a.onGround ? pull : 0) }
+        return struck
+    }
+    let big = Spec.named("b77w")
+    check("a long airliner pulled up hard strikes its tail", roll(big, 1))
+    check("a gentle rotation does not", !roll(big, 0.45))
+    check("a tail-wheel aircraft never does", Spec.named("p51").tailClearance == nil)
+}
 for s in Spec.every {
     var (a, e) = start(s, 1500); run(&a, &e, 60); check("\(s.key) holds altitude", abs(e.alt - 1500) < 90 && !a.stall, e.alt)
     (a, e) = start(s, 300, throttle: 1); run(&a, &e, 240); check("\(s.key) top speed", abs(length(a.vel) / s.vmax - 1) < 0.12, length(a.vel))

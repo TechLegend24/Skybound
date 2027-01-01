@@ -51,7 +51,7 @@ struct Graphics: Codable, Equatable {
 }
 struct Options: Codable, Equatable {
     var gfx = Graphics()
-    var assist = true, invert = false, clouds = true, sound = true, stats = true, quality = "mid", units = "aviation", imagery = "usgs", linz = "", buildings = true, trees = true, finder = true, google = "", googleOn = true, fuel = true, traffic = true, voice = true, sights = true, rumble = false, real = true, lightning = true, multi = false, callsign = "", friendAt = "", sunRate = 1.0, dial = 0.4
+    var assist = true, invert = false, clouds = true, sound = true, stats = true, quality = "mid", units = "aviation", imagery = "usgs", linz = "", custom = "", refine = true, buildings = true, trees = true, finder = true, google = "", googleOn = true, fuel = true, traffic = true, voice = true, sights = true, rumble = false, real = true, lightning = true, multi = false, callsign = "", friendAt = "", sunRate = 1.0, dial = 0.4
     /// The slider between frame rate and picture. Fine controls changed by hand leave it where it was.
     var slider: Double { get { Graphics.presets.first { $0.id == quality }?.at ?? dial } set { let p = (newValue * 20).rounded() / 20; dial = p; gfx = gfx.dialled(p); quality = gfx.name } }
     var sliderName: String { Graphics.presets.first { $0.id == quality }?.name ?? (gfx == gfx.dialled(dial) ? "\(Int((dial * 100).rounded()))%" : "Custom") }
@@ -245,7 +245,7 @@ final class Game: ObservableObject {
 
     func apply() {
         Pad.shakes = opts.rumble && !testing; sound.on = opts.sound; voice.on = opts.sound && opts.voice && !testing; if !opts.traffic { traffic.clear() }
-        globe.source = Source.named(opts.imagery); globe.linzKey = opts.linz
+        globe.source = Source.named(opts.imagery); globe.linzKey = opts.linz; globe.custom = opts.custom; globe.refine = opts.refine && opts.imagery != "anz" // Tasmania's pictures may not be altered
         let g = opts.gfx; sharp = g.ground; renderer.tune(g); globe.around = g.light > 1 && g.shadows > 0
         city.on = opts.buildings; city.trees = opts.trees; city.treeRange = g.treeRange * 1000; city.range = g.cityRange * 1000; city.smallest = g.cityDetail; city.photoLimit = g.ground > 1.5 ? 2 : 3
         photo.key = opts.google.trimmingCharacters(in: .whitespacesAndNewlines); photo.on = opts.googleOn; photo.detail = g.ground > 1.5 ? 24 : g.ground > 1.05 ? 16 : 11
@@ -596,6 +596,12 @@ final class Game: ObservableObject {
                 landing = l; landedAt = globe.now
             }
         }
+        if s.tailStrike {
+            let scored = landing != nil
+            landing?.tailStrike = true
+            sound.thump(false); sound.screech(2); Pad.rumble(0.8, 0.5)
+            say("Tail strike! Raise the nose more gently" + (scored ? " (20 points off this landing)" : ""), 5)
+        }
         guard let l = landing, s.onGround, length(s.vel) < 1.5 else { return }
         landing = nil; lastLanding = l
         if leg != nil { leg!.trip.landings += 1; if !l.runway.isEmpty { leg!.trip.score = max(leg!.trip.score ?? 0, l.total) }; leg!.trip.ports.append(nearestName()) }
@@ -836,7 +842,7 @@ final class Game: ObservableObject {
             else if agl < 60, abs(env.slope) > 0.12, airfields.close(SIMD2(local.lon, local.lat), plane!.onGround ? 1500 : 250) { env.slope = clamp(env.slope, -0.12, 0.12) }
         }
         let before = plane!.pos
-        plane!.touchdown = nil; plane!.endless = !opts.fuel || race != nil || lesson != nil || mission?.kind == .glide
+        plane!.touchdown = nil; plane!.tailStrike = false; plane!.endless = !opts.fuel || race != nil || lesson != nil || mission?.kind == .glide
         var t = dt
         plane!.tame = auto || autoLanding // the autopilot was taught to fly an aircraft that obeys the air
         while t > 1e-6 && plane!.crashed == nil { plane!.step(stick, min(Self.dt, t), &env, assist: opts.assist || lesson != nil); t -= Self.dt }
@@ -1291,7 +1297,7 @@ final class Game: ObservableObject {
         }
         let show = (mode == .fly || mode == .paused || mode == .finished) && !hudHidden && plane != nil
         let left = toast.until - globe.now
-        scene.hud = hud.draw(show ? instruments() : nil, width: viewSize.x, height: viewSize.y, scale: scale, google: scene.photoreal, credit: mode == .menu ? "" : scene.photoreal ? photo.credit : (globe.usedSaved ? Offline.credit : globe.source.credit) + "  ·  " + Globe.elevationCredit + "  ·  " + City.credit + (pick.sky == "live" ? "  ·  " + Weather.credit : ""),
+        scene.hud = hud.draw(show ? instruments() : nil, width: viewSize.x, height: viewSize.y, scale: scale, google: scene.photoreal, credit: mode == .menu ? "" : scene.photoreal ? photo.credit : (globe.usedSaved ? Offline.credit : globe.source.credit(local.lon, local.lat)) + "  ·  " + Globe.elevationCredit + "  ·  " + City.credit + (pick.sky == "live" ? "  ·  " + Weather.credit : ""),
                              toast: left > 0 && mode != .loading && mode != .menu ? (toast.text, min(1, left * 4)) : nil, flash: flash)
         return scene
     }

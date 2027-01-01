@@ -394,6 +394,17 @@ static float4 ground(TerrainIO in, thread const TileU &t, constant Frame &f, tex
             made = ((a.a - 0.5) * 0.55 + (b.a - 0.5) * 0.85 + (noise.sample(wrapS, spot / (g * 1.4)).a - 0.5) * 0.80 + (noise.sample(wrapS, spot / (g * 0.45)).a - 0.5) * 0.60) * lack * mix(0.12, 1.0, smoothstep(0.66, 0.88, dot(normalize(in.n), f.up.xyz))); // slopes get gullies instead, further down
         }
     }
+    if (t.size.z > 0) { // refine: put back the crispness that resampling and distance take from the photo
+        float reach = length(in.rel), keen = t.size.z * mix(0.45, 1.25, lack) * smoothstep(9000.0, 1200.0, reach);
+        if (keen > 0.01) { float3 soft = tex.sample(tileS, in.uv, bias(1.7)).rgb, here = tex.sample(tileS, in.uv).rgb; albedo = max(albedo + clamp((here - soft) * keen, -0.12, 0.12), 0.0); }
+        float fine = t.size.z * smoothstep(700.0, 60.0, reach) * smoothstep(0.80, 0.93, dot(normalize(in.n), f.up.xyz)); // grain of the ground itself, told apart by colour
+        if (fine > 0.01) {
+            float leaf = saturate((albedo.g - max(albedo.r, albedo.b)) * 22), earth = saturate((albedo.r - albedo.b) * 7) * (1 - leaf);
+            float tuft = noise.sample(wrapS, spot / 1.7).a - 0.5, blade = noise.sample(wrapS, spot / 0.45).a - 0.5, grit = noise.sample(wrapS, spot / 0.9).g - 0.5;
+            float furrow = noise.sample(wrapS, spot / float3(2.2, 14, 14)).a - 0.5;
+            albedo *= 1 + fine * (leaf * (tuft * 0.55 + blade * 0.45) + earth * (furrow * 0.35 + grit * 0.25) + (1 - leaf - earth) * grit * 0.22);
+        }
+    }
     if (t.offset.w < 1) albedo = mix(parent.sample(tileS, t.parentUV.xy + in.uv * t.parentUV.zw).rgb, albedo, t.offset.w);
     float dist = length(in.rel); float3 d = in.rel / dist, n = normalize(in.n), up = f.up.xyz;
     float3 p = spot;

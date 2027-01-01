@@ -600,6 +600,8 @@ struct OptionsView: View {
             row("Stats overlay", "Frame rate and flight data, or press T") { Toggle("", isOn: $game.opts.stats).toggleStyle(.switch).tint(.brand) }
             row("Units") { pick($game.opts.units, [("aviation", "Knots, feet"), ("metric", "km/h, metres")]) }
             row("Imagery") { pick($game.opts.imagery, Source.all.map { ($0.id, $0.name) }) }
+            if game.opts.imagery == "custom" { row("Tile address", "https with {z}, {x} and {y}. You are responsible for its terms") { TextField("https://…/{z}/{x}/{y}.jpg", text: $game.opts.custom).textFieldStyle(.roundedBorder) } }
+            row("Refine the ground", "Sharpens the photos and adds fine texture up close") { on($game.opts.refine) }
             if game.opts.imagery == "anz" { row("LINZ Basemaps key", "Free from basemaps.linz.govt.nz, for New Zealand") { SecureField("Empty uses Sentinel-2", text: $game.opts.linz).textFieldStyle(.roundedBorder).frame(width: 200) } }
             row("Google 3D cities", "Needs your key. Google may bill") {
                 HStack { SecureField("Paste key here", text: $game.opts.google).textFieldStyle(.roundedBorder).frame(width: 170); Toggle("", isOn: $game.opts.googleOn).toggleStyle(.switch).tint(.brand).disabled(game.opts.google.isEmpty) }
