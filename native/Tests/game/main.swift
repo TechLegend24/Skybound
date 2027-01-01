@@ -295,9 +295,9 @@ do { // a quarter of an hour at an airport with two runways: arrivals and depart
 // Open pictures only
 do {
     let asked = Source.all.flatMap { $0.layers.map(\.url) } + [Source.still(0, 0, 1000, 1000, 64, 64).absoluteString]
-    check("no map comes from Esri's servers", asked.allSatisfy { !$0.contains("arcgisonline") }, asked)
+    check("every map comes from a server listed in LEGAL.md", asked.allSatisfy { a in ["nationalmap.gov", "geo.admin.ch", "wien.gv.at", "pdok.nl", "geopf.fr", "ign.es", "gsi.go.jp", "eox.at", "thelist.tas.gov.au", "linz.govt.nz"].contains { a.contains($0) } }, asked)
     check("every map falls back to Sentinel-2", Source.all.allSatisfy { $0.layers.last?.url == Source.sentinel.url && $0.credit.contains("EOxCloudless") })
-    check("an old choice of Esri gives the open maps", Source.named("esri").id == "usgs")
+    check("a map choice that no longer exists gives the default", Source.named("gone").id == "usgs")
 }
 func square(_ lon: Double, _ lat: Double, _ z: Int) -> TileKey { let m = Earth.mercator(lon: lon, lat: lat), n = Double(1 << z); return TileKey(z: z, x: Int(m.u * n), y: Int(m.v * n)) }
 check("only Greenland uses its coarser heights", square(-40, 70, 13).sound.z == 10 && [(-19.0, 64.5), (-70.0, 68.0), (7.6, 46.0), (55.3, 25.2)].allSatisfy { square($0.0, $0.1, 13).sound.z == 13 })

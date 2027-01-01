@@ -72,7 +72,7 @@ struct Source {
     var layers: [Layer] = []
     struct Layer { let url: String, max: Int; var box: (w: Double, s: Double, e: Double, n: Double)?; var needsKey = false, min = 8; var credit = "", patchy = false, fresh = false } // patchy: blank outside its country, so even partly blank pictures are passed over. fresh: the service asks that copies not be kept past their date // min: the regional servers are slow, so Sentinel-2 covers the distance
 
-    static func arcgis(_ u: String) -> String { u + "/tile/{z}/{y}/{x}" }
+    static func tiled(_ u: String) -> String { u + "/tile/{z}/{y}/{x}" }
     static let eoxCredit = "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0"
     /// The cloudless Sentinel-2 map covers the world, about 10 m to a point. Nothing finer exists, so closer views stretch it.
     static let sentinel = Layer(url: "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg", max: 14, min: 0)
@@ -95,14 +95,14 @@ struct Source {
     }
     static let all: [Source] = [
         Source(id: "usgs", name: "National aerial where open, Sentinel-2 elsewhere", credit: "Imagery: U.S. Geological Survey; " + eoxCredit, layers: national + [
-            Layer(url: arcgis("https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer"), max: 16, box: (-125, 24.4, -66.9, 49.4)),
-            Layer(url: arcgis("https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer"), max: 16, box: (-170, 54.5, -130, 71.5)),
-            Layer(url: arcgis("https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer"), max: 16, box: (-160.6, 18.8, -154.7, 22.4)),
+            Layer(url: tiled("https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer"), max: 16, box: (-125, 24.4, -66.9, 49.4)),
+            Layer(url: tiled("https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer"), max: 16, box: (-170, 54.5, -130, 71.5)),
+            Layer(url: tiled("https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer"), max: 16, box: (-160.6, 18.8, -154.7, 22.4)),
             sentinel]),
         Source(id: "custom", name: "Your own tile address", credit: "Imagery: from your own tile address; " + eoxCredit, layers: [sentinel]),
         Source(id: "sentinel", name: "Sentinel-2 cloudless everywhere", credit: "Imagery: " + eoxCredit, layers: [sentinel]),
         Source(id: "anz", name: "Tasmania and New Zealand aerial", credit: "Imagery: State of Tasmania (CC BY-NC-ND), LINZ (CC BY 4.0); " + eoxCredit, layers: [
-            Layer(url: arcgis("https://services.thelist.tas.gov.au/arcgis/rest/services/Basemaps/Orthophoto/MapServer"), max: 18, box: (143.7, -43.8, 148.6, -39.4), min: 15),
+            Layer(url: tiled("https://services.thelist.tas.gov.au/arcgis/rest/services/Basemaps/Orthophoto/MapServer"), max: 18, box: (143.7, -43.8, 148.6, -39.4), min: 15),
             Layer(url: "https://basemaps.linz.govt.nz/v1/tiles/aerial/WebMercatorQuad/{z}/{x}/{y}.webp?api={key}", max: 19, box: (166, -47.5, 179, -34), needsKey: true, min: 15),
             sentinel]),
     ]

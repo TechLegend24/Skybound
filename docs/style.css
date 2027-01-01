@@ -141,4 +141,3 @@ dialog.notice img{max-width:100%}
 .notice form{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .notice button{padding:10px 24px}
 
-.esri { position: relative; z-index: 2; max-width: 900px; margin: 24px auto; padding: 16px 20px; border-radius: 16px; border: 1px solid rgba(255,190,90,.55); background: rgba(255,170,60,.14); }

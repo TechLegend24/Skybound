@@ -2,10 +2,6 @@
 
 A plain record of what Skybound uses and on what terms. It is not legal advice. If you own something listed here and think it is used wrongly, please [open an issue](https://github.com/TechLegend24/Skybound/issues) and it will be removed or corrected.
 
-## Esri imagery
-
-Skybound no longer uses Esri World Imagery. It had to be removed because of Esri's terms of use, and earlier versions have been withdrawn. Please do not share copies of them.
-
 ## Ground pictures
 
 | Where | Source | Terms and credit |

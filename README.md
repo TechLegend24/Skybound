@@ -2,8 +2,6 @@
 
 Fly over real satellite imagery and 3D terrain. Skybound is free, and needs an internet connection for its maps.
 
-> **Esri imagery had to be removed.** Skybound no longer uses Esri World Imagery. It had to be removed because of Esri’s terms of use, and earlier versions have been withdrawn. The ground now comes from national aerial photography in the USA, Switzerland, Austria, the Netherlands, France, Spain and Japan, and from Sentinel-2 elsewhere, so it is softer close up outside those countries.
-
 Skybound is for the Mac: macOS 14 or later, tested on Apple silicon.
 
 [Install on Mac](#install-on-mac) · [Security and privacy](#security-and-privacy) · [Who made it](#who-made-it)
