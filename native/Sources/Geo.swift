@@ -432,6 +432,8 @@ struct Airport {
         }
         return near.sorted { $0.far < $1.far }.prefix(most).map(\.port)
     }
+    /// The closest few whichever way they lie.
+    static func closest(_ all: [Airport], to p: SIMD2<Double>, most: Int = 3) -> [Airport] { Array(all.sorted { Strip.metres(p, $0.at) < Strip.metres(p, $1.at) }.prefix(most)) }
     /// The runway end here that needs the least turning to land on.
     func best(from p: SIMD2<Double>, heading: Double, turn: Double = 1000, not barred: SIMD2<Double>? = nil) -> Approach? {
         strips.flatMap { [Approach(strip: $0, fromB: false), Approach(strip: $0, fromB: true)] }.filter { a in barred.map { Strip.metres($0, a.at) > 100 } ?? true }.min { $0.effort(p, heading: heading, turn: turn) < $1.effort(p, heading: heading, turn: turn) }

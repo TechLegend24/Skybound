@@ -404,6 +404,38 @@ static float4 ground(TerrainIO in, thread const TileU &t, constant Frame &f, tex
             float furrow = noise.sample(wrapS, spot / float3(2.2, 14, 14)).a - 0.5;
             albedo *= 1 + fine * (leaf * (tuft * 0.55 + blade * 0.45) + earth * (furrow * 0.35 + grit * 0.25) + (1 - leaf - earth) * grit * 0.22);
         }
+        // Where the photo is coarse, give the ground things to be made of at the sizes it cannot hold, lit from where the sun is.
+        float wider = t.size.y > 0 ? smoothstep(2.6, 0.5, sqrt(max(length(dfdx(spot)), 0.01) * max(length(dfdy(spot)), 0.01)) / t.size.y) : 0.0; // these are bigger than the grain, so they carry further
+        float between = t.size.z * wider * smoothstep(5000.0, 1500.0, reach) * smoothstep(0.80, 0.93, dot(normalize(in.n), f.up.xyz));
+        if (between > 0.01) {
+            float hi = max(albedo.r, max(albedo.g, albedo.b)), lo = min(albedo.r, min(albedo.g, albedo.b)), lum = dot(albedo, float3(0.3, 0.6, 0.1));
+            float green = saturate((albedo.g - albedo.b) * 30) * saturate((albedo.g - albedo.r * 0.92) * 40);
+            float woods = green * smoothstep(0.13, 0.055, lum), fields = (1 - woods) * saturate((hi - lo) / max(hi, 0.004) * 3) * smoothstep(0.03, 0.07, lum);
+            float town = t.maskUV.w > 0.5 ? smoothstep(0.04, 0.22, street.sample(tileS, t.maskUV.xy + in.uv * t.maskUV.z, level(1.5)).r) : 0.0; // built-up land is where the map has streets
+            woods *= 1 - town; fields *= 1 - town;
+            float2 sun = float2(dot(f.sun.xyz, f.anchorEast.xyz), dot(f.sun.xyz, f.anchorNorth.xyz)); sun /= max(length(sun), 0.001);
+            if (woods > 0.01) { // crowns of trees: rounded tops, their lit sides toward the sun and shade behind them
+                float crown = noise.sample(wrapS, spot / 38).g, upsun = noise.sample(wrapS, (spot + float3(sun * 2.2, 0)) / 38).g, clump = noise.sample(wrapS, spot / 170).r;
+                albedo *= 1 + between * woods * clamp((crown - 0.42) * 1.8 + (crown - upsun) * 4.0 + (clump - 0.5) * 1.0, -0.65, 0.85);
+            }
+            if (fields > 0.01) { // patches of longer and drier growth, and here and there a bush with its shadow
+                float patch = noise.sample(wrapS, spot / 140).a - 0.5, tone = noise.sample(wrapS, spot / 55 + 0.31).b - 0.5;
+                float bush = smoothstep(0.54, 0.70, noise.sample(wrapS, spot / 47).g) * smoothstep(0.52, 0.64, noise.sample(wrapS, spot / 310).a);
+                float cast = smoothstep(0.54, 0.70, noise.sample(wrapS, (spot + float3(sun * 3.5, 0)) / 47).g) * smoothstep(0.52, 0.64, noise.sample(wrapS, spot / 310).a);
+                albedo *= 1 + between * fields * clamp(patch * 0.8 + float3(tone * 0.3, 0.0, -tone * 0.2), -0.35, 0.4);
+                float stripe = noise.sample(wrapS, float3(dot(spot.xy, float2(0.8, 0.6)) / 60, dot(spot.xy, float2(-0.6, 0.8)) / 900, 0.4)).a - 0.5; albedo *= 1 + between * fields * stripe * 0.35; // worked land runs in strips
+                albedo = mix(albedo, albedo * float3(0.38, 0.52, 0.34), between * fields * bush); albedo *= 1 - 0.35 * between * fields * cast * (1 - bush);
+            }
+            if (town > 0.01) { // the photo's pale smears become separate roofs, yards and gardens
+                float2 cell = float2(dot(spot.xy, float2(0.92, 0.39)) / 15, dot(spot.xy, float2(-0.39, 0.92)) / 12); cell.x += hash2D(float2(floor(cell.y), 7.0)).x; float2 which = hash2D(floor(cell)), in_ = fract(cell);
+                float seen = town * between * smoothstep(0.8, 0.25, max(fwidth(cell.x), fwidth(cell.y)));
+                float3 about = tex.sample(tileS, in.uv, bias(2.0)).rgb; about *= min(1.0, 0.22 / max(dot(about, float3(0.3, 0.6, 0.1)), 0.001));
+                float roof = step(which.x, 0.62) * step(0.10, in_.x) * step(in_.x, 0.86) * step(0.12, in_.y) * step(in_.y, 0.80);
+                float3 tile = which.y < 0.35 ? float3(1.75, 0.95, 0.72) : which.y < 0.62 ? float3(1.15, 1.17, 1.22) : which.y < 0.80 ? float3(2.1, 2.05, 1.95) : float3(0.62, 0.65, 0.72);
+                float3 yard = about * (which.x > 0.80 ? float3(0.50, 0.72, 0.42) : float3(0.92, 0.92, 0.90)) * (0.85 + 0.3 * which.y);
+                albedo = mix(albedo, mix(yard, about * tile, roof), seen * 0.9);
+            }
+        }
     }
     if (t.offset.w < 1) albedo = mix(parent.sample(tileS, t.parentUV.xy + in.uv * t.parentUV.zw).rgb, albedo, t.offset.w);
     float dist = length(in.rel); float3 d = in.rel / dist, n = normalize(in.n), up = f.up.xyz;

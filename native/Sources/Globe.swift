@@ -76,14 +76,26 @@ struct Source {
     static let eoxCredit = "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0"
     /// The cloudless Sentinel-2 map covers the world, about 10 m to a point. Nothing finer exists, so closer views stretch it.
     static let sentinel = Layer(url: "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg", max: 14, min: 0)
+    static let year = Calendar(identifier: .gregorian).component(.year, from: Date()) // several licences ask when the pictures were fetched
     /// National aerial photographs whose terms allow them to be shown with credit and no account. Smallest countries first, as the boxes overlap.
     static let national: [Layer] = [
+        Layer(url: "https://wmts1.geoportail.lu/opendata/wmts/ortho_latest/GLOBAL_WEBMERCATOR_4_V3/{z}/{x}/{y}.jpeg", max: 19, box: (5.73, 49.44, 6.54, 50.19), min: 12, credit: "Luxembourg: ACT, geoportail.lu (open data)", patchy: true),
+        Layer(url: "https://ipi.eprostor.gov.si/wms-si-gurs-dts/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&STYLES=&SRS=EPSG:3857&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg&BBOX={bbox}&LAYERS=SI.GURS.ZPDZ:DOF025_3857", max: 19, box: (13.37, 45.42, 16.61, 46.88), min: 12, credit: "Ortofoto: Geodetska uprava Republike Slovenije (CC BY 4.0)", patchy: true),
         Layer(url: "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg", max: 19, box: (5.9, 45.8, 10.5, 47.85), min: 12, credit: "© swisstopo", patchy: true, fresh: true),
+        Layer(url: "https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/{z}/{y}/{x}", max: 19, box: (12.09, 48.55, 18.87, 51.06), min: 12, credit: "© ČÚZK (CC BY 4.0)", patchy: true),
+        Layer(url: "https://tiles.maaamet.ee/tm/wmts/1.0.0/foto/default/GMC/{z}/{y}/{x}.jpg", max: 19, box: (21.7, 57.5, 28.22, 59.85), min: 12, credit: "Orthophoto \(Source.year): Republic of Estonia Land and Spatial Development Board", patchy: true),
         Layer(url: "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/{z}/{y}/{x}.jpeg", max: 19, box: (9.5, 46.35, 17.2, 49.05), min: 12, credit: "Data source: basemap.at (CC BY 4.0)", patchy: true),
+        Layer(url: "https://geoservices.bayern.de/od/wms/dop/v1/dop20?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&STYLES=&SRS=EPSG:3857&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg&BBOX={bbox}&LAYERS=by_dop20c", max: 19, box: (8.97, 47.27, 13.84, 50.57), min: 12, credit: "Bayerische Vermessungsverwaltung – www.geodaten.bayern.de (CC BY 4.0)", patchy: true),
+        Layer(url: "https://opendata.lgln.niedersachsen.de/doorman/noauth/dop_wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&STYLES=&SRS=EPSG:3857&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg&BBOX={bbox}&LAYERS=ni_dop20", max: 19, box: (6.65, 51.29, 11.6, 53.9), min: 12, credit: "LGLN (\(Source.year)) CC BY 4.0", patchy: true),
+        Layer(url: "https://isk.geobasis-bb.de/mapproxy/dop20c/service/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&STYLES=&SRS=EPSG:3857&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg&BBOX={bbox}&LAYERS=bebb_dop20c", max: 19, box: (11.26, 51.36, 14.77, 53.56), min: 12, credit: "© GeoBasis-DE/LGB, © Geoportal Berlin, dl-de/by-2-0 (modified)", patchy: true),
+        Layer(url: "https://www.geoproxy.geoportal-th.de/geoproxy/services/DOP20?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&STYLES=&SRS=EPSG:3857&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg&BBOX={bbox}&LAYERS=th_dop", max: 19, box: (9.87, 50.2, 12.66, 51.65), min: 12, credit: "© GDI-Th (CC BY 4.0)", patchy: true),
+        Layer(url: "https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&STYLES=&SRS=EPSG:3857&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg&BBOX={bbox}&LAYERS=he_dop20_rgb", max: 19, box: (7.77, 49.39, 10.24, 51.66), min: 12, credit: "Hessen: HVBG open geodata", patchy: true),
+        Layer(url: "https://geo4.service24.rlp.de/wms/rp_dop20.fcgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&STYLES=&SRS=EPSG:3857&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg&BBOX={bbox}&LAYERS=rp_dop20", max: 19, box: (6.11, 48.96, 8.51, 50.95), min: 12, credit: "© GeoBasis-DE / LVermGeoRP (\(Source.year)), dl-de/by-2-0 (modified)", patchy: true),
+        Layer(url: "https://owsproxy.lgl-bw.de/owsproxy/ows/WMS_LGL-BW_ATKIS_DOP_20_C?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&STYLES=&SRS=EPSG:3857&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg&BBOX={bbox}&LAYERS=IMAGES_DOP_20_RGB", max: 19, box: (7.5, 47.53, 10.5, 49.8), min: 12, credit: "LGL-BW (\(Source.year)) dl-de/by-2-0 (modified)", patchy: true),
         Layer(url: "https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_ortho25/EPSG:3857/{z}/{x}/{y}.jpeg", max: 19, box: (3.3, 50.75, 7.25, 53.6), min: 12, credit: "PDOK / Beeldmateriaal Nederland (CC BY 4.0)", patchy: true),
         Layer(url: "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}", max: 19, box: (-5.2, 41.3, 9.6, 51.15), min: 12, credit: "IGN-F, France (Licence Ouverte 2.0)", patchy: true),
         Layer(url: "https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&layer=OI.OrthoimageCoverage&style=default&format=image/jpeg&tilematrixset=GoogleMapsCompatible&tilematrix={z}&tilerow={y}&tilecol={x}", max: 19, box: (-9.4, 35.9, 4.4, 43.85), min: 12, credit: "PNOA, CC BY 4.0 scne.es", patchy: true),
-        Layer(url: "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg", max: 18, box: (129, 30, 146, 45.6), min: 14, credit: "GSI Japan (地理院タイル, processed)", patchy: true),
+        Layer(url: "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg", max: 18, box: (129, 30, 146, 45.6), min: 14, credit: "GSI Tiles, Japan (processed)", patchy: true),
     ]
     /// Services used with the player's own key. Their terms are between the player and them: nothing is kept on disk and the pictures are not altered.
     struct Service { let id, name, address, credit, from: String }
@@ -125,6 +137,12 @@ struct Source {
         }
         return id == "usgs" ? "Imagery: " + (names + [Source.eoxCredit]).joined(separator: "; ") : credit
     }
+    /// The same, but a company or an address of the player's own is named only once a picture of theirs has arrived. Until then the ground is Sentinel-2.
+    func shown(_ lon: Double, _ lat: Double, arrived: Bool, refused: Bool) -> String {
+        let mine = id == "custom" || Source.service(id) != nil
+        if !mine || arrived { return credit(lon, lat) }
+        return "Imagery: " + Source.eoxCredit + (refused ? (id == "custom" ? "  ·  Your tile address refused the request" : "  ·  Your map key was refused") : "")
+    }
 }
 
 final class Globe: @unchecked Sendable { // changed only on the main thread
@@ -151,10 +169,13 @@ final class Globe: @unchecked Sendable { // changed only on the main thread
     var refine = true // sharpen the photos and add fine ground texture as they are drawn
     private(set) var pending = 0
     private(set) var drawn: [Node] = []
-    var source = Source.all[0] { didSet { if source.id != oldValue.id { reset() } } }
+    var source = Source.all[0] { didSet { if source.id != oldValue.id { forgetOwn(); reset() } } }
     var linzKey = "" { didSet { if linzKey != oldValue && source.id == "anz" { reset() } } }
-    var custom = "" { didSet { if custom != oldValue && source.id == "custom" { reset() } } }
-    var keys: [String: String] = [:] { didSet { if keys != oldValue && Source.service(source.id) != nil { reset() } } }
+    var custom = "" { didSet { if custom != oldValue && source.id == "custom" { forgetOwn(); reset() } } }
+    var keys: [String: String] = [:] { didSet { if keys != oldValue && Source.service(source.id) != nil { forgetOwn(); reset() } } }
+    private var ownArrived = false, ownRefused = false, ownAsked = 0 // ownAsked: answers to an earlier key or address are not counted
+    private func forgetOwn() { ownArrived = false; ownRefused = false; ownAsked += 1 }
+    func credit(_ lon: Double, _ lat: Double) -> String { source.shown(lon, lat, arrived: ownArrived, refused: ownRefused) }
     /// The player's own map, asked before any other: the typed address, or a service with its key filled in.
     private var ownAddress: String? {
         if source.id == "custom" { return Source.usable(custom) ? custom : nil }
@@ -373,21 +394,23 @@ final class Globe: @unchecked Sendable { // changed only on the main thread
             if l.box != nil && key.z < l.min { continue }
             urls.append(l.url); if l.patchy { patchy.insert(l.url) }; if l.fresh { fresh.insert(l.url) }
         }
+        let asked = ownAsked
         func attempt(_ i: Int) {
             guard i < urls.count else { DispatchQueue.main.async { done(nil, true) }; return }
             let s = urls[i].replacingOccurrences(of: "{z}", with: "\(key.z)").replacingOccurrences(of: "{x}", with: "\(key.x)").replacingOccurrences(of: "{y}", with: "\(key.y)")
                 .replacingOccurrences(of: "{key}", with: linzKey.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")
-            guard let address = URL(string: s) else { attempt(i + 1); return }
+            guard let address = URL(string: s.replacingOccurrences(of: "{bbox}", with: key.mercator)) else { attempt(i + 1); return }
             var ask = URLRequest(url: address); if fresh.contains(urls[i]) { ask.cachePolicy = .useProtocolCachePolicy }
             (own && i == 0 ? unkept : session).dataTask(with: ask) { [self] data, response, error in
                 let code = (response as? HTTPURLResponse)?.statusCode ?? 0; Offline.shared.heard(code != 0)
                 if error != nil || code >= 500 || code == 0 { DispatchQueue.main.async { done(nil, false) }; return }
+                if own && i == 0 && (code == 401 || code == 403) { DispatchQueue.main.async { [self] in if asked == ownAsked { ownRefused = true } } }
                 guard code == 200, let data else { attempt(i + 1); return }
                 work.async { [self] in
                     decodeSlots.wait(); defer { decodeSlots.signal() }
                     guard let p = Self.pixels(data, rejectBlank: i < urls.count - 1, patchy: patchy.contains(urls[i])) else { attempt(i + 1); return }
                     guard let t = makeTexture(p.px, p.w, p.h) else { attempt(i + 1); return }
-                    DispatchQueue.main.async { [self] in if key.z < 15 { grain[key] = Float(key.metres / Double(p.w)) }; done(t, false) }
+                    DispatchQueue.main.async { [self] in if own && i == 0 && asked == ownAsked { ownArrived = true }; if key.z < 15 { grain[key] = Float(key.metres / Double(p.w)) }; done(t, false) }
                 }
             }.resume()
         }
@@ -666,3 +689,11 @@ final class Globe: @unchecked Sendable { // changed only on the main thread
 import QuartzCore
 extension DispatchSemaphore { func wrap<T>(_ f: () -> T) -> T { wait(); defer { signal() }; return f() } }
 func CACurrentMediaTimeShim() -> Double { CACurrentMediaTime() }
+
+extension TileKey {
+    /// This square's edges in Web Mercator metres, as a map server that draws to order wants them: west, south, east, north.
+    var mercator: String {
+        let half = 20_037_508.342789244, wide = 2 * half / Double(1 << z), west = -half + Double(x) * wide, north = half - Double(y) * wide
+        return String(format: "%.2f,%.2f,%.2f,%.2f", west, north - wide, west + wide, north)
+    }
+}

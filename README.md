@@ -209,10 +209,10 @@ Leave out `ONE=1` for a build that runs on both Apple silicon and Intel. The app
 
 ## Data and credits
 
-See [LEGAL.md](LEGAL.md) for every source and its terms.
+See [SOURCES.md](SOURCES.md) for where everything comes from, and [LEGAL.md](LEGAL.md) for the terms.
 
 - Photographed skies are from Poly Haven (polyhaven.com), CC0, free for any use. `native/Tools/skies.swift` packs them.
-- Ground pictures: national aerial photography from the U.S. Geological Survey (public domain), swisstopo, basemap.at, PDOK (Netherlands), IGN (France), PNOA (Spain) and GSI (Japan), each shown with its credit, and Sentinel-2 cloudless by EOX everywhere else (CC BY-NC-SA, non-commercial only; detail down to about 10 m). Their terms apply, so check them before distributing or selling anything made with them.
+- Ground pictures: national aerial photography from the U.S. Geological Survey (public domain), swisstopo, basemap.at, PDOK (Netherlands), IGN (France), PNOA (Spain), GSI (Japan) and the national surveys of Luxembourg, Slovenia, Czechia, Estonia and seven German states, each shown with its credit, and Sentinel-2 cloudless by EOX everywhere else (CC BY-NC-SA, non-commercial only; detail down to about 10 m). Their terms apply, so check them before distributing or selling anything made with them.
 - The game sharpens the pictures and adds fine ground texture as it draws them. Options can turn that off, switch to Sentinel-2 everywhere, use your own tile address, or use Esri, MapTiler, Mapbox or Azure Maps with your own key (you are responsible for their terms and charges; keys stay on your Mac). Tasmania's state pictures (CC BY-NC-ND, not altered) can be chosen too, and New Zealand LINZ (CC BY) with a free key.
 - Offline areas follow the rules of the map services: OpenFreeMap allows up to 3,000 squares and 50 MB for each area, four at a time. Do not raise these limits in `native/Sources/Offline.swift`. Sentinel-2 cloudless is for non-commercial use only.
 - Place search uses OpenStreetMap's Nominatim. The globe is CesiumJS (Apache 2.0). Runway positions are from OurAirports.

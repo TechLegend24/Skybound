@@ -19,6 +19,7 @@ struct HudData {
     var fuel: Double?, reach = 0.0 // reach: how far that goes, in metres
     var gearFixed = false, gearDown = true, gearMoving = false, flaps = 0.0, brake = false, onGround = false, cockpit = false, pixelsPerDegree = 10.0
     var alpha = 0.0, beta = 0.0, warning = ""
+    var kind = "" // which aircraft, for its own instruments
     struct Race { var time = 0.0, next = 0, total = 0, best: Double?, target: Target? }
     struct Target { var x = 0.0, y = 0.0, z = 0.0, dist = 0.0, size = 0.0 }
     var race: Race?
@@ -54,6 +55,7 @@ final class Hud {
     private let device: MTLDevice, globe: Globe
     private var v: [HudVertex] = [], tags: [(x: Double, y: Double, half: Double)] = []
     /// Where a label can go without covering one already placed: at y, or a line or more higher.
+    private var style = Style(), peak = 1.0, low = 1.0, peakOf = ""
     private func clear(_ str: String, _ x: Double, _ y: Double, _ size: Double = 12) -> Double {
         let half = Double(str.count) * size * 0.31 + 5; var y = y
         while let t = tags.first(where: { abs($0.x - x) < $0.half + half && abs($0.y - y) < 15 }) { y = t.y - 16 }
@@ -89,6 +91,7 @@ final class Hud {
         if !d.stats.isEmpty { out.append(Panel(x0: w - 286, y0: 20, x1: w - 24, y1: 38 + Double(d.stats.count) * 18)) }
         out.append(Panel(x0: 14, y0: h - 44 - Hud.statusTall(d), x1: 192, y1: h)) // power, fuel, gear and flaps
         if landing { out.append(Panel(x0: 200, y0: h - 226, x1: 600, y1: h)) } else if !d.cockpit { out.append(Panel(x0: 200, y0: h - 150, x1: 306, y1: h)) }
+        if let c = cluster(d, w, h) { out.append(c) }
         out.append(Panel(x0: map.x - map.hw - 4, y0: map.y - map.hh - 4, x1: map.x + map.hw + 4, y1: map.y + map.hh + 4))
         return out
     }
@@ -108,11 +111,12 @@ final class Hud {
     }
 
     /// How many letters are missing at any size on a screen of this sharpness, for the tests.
-    func lacking(_ s: Float) -> Int { build(s); return fonts.values.reduce(0) { $0 + 103 - $1.glyphs.count } + (10 - fonts.count) * 103 }
+    func lacking(_ s: Float) -> Int { build(s); return fonts.values.reduce(0) { $0 + Self.letters - $1.glyphs.count } + (10 - fonts.count) * Self.letters }
+    private static let letters = 106 // how many different ones build() draws
     /// Draws every letter once at each size used, sharp for this screen.
     private func build(_ s: Float) {
         scale = s; fonts = [:]
-        let W = 2048, sizes = [11, 12, 13, 14, 15, 17, 18, 19, 24, 30], chars = (32...126).map { Character(UnicodeScalar($0)!) } + ["°", "−", "·", "©", "←", "↑", "→", "↓"]
+        let W = 2048, sizes = [11, 12, 13, 14, 15, 17, 18, 19, 24, 30], chars = (32...126).map { Character(UnicodeScalar($0)!) } + ["°", "−", "·", "©", "←", "↑", "→", "↓", "–", "Č", "Ú"]
         func face(_ size: Int) -> (font: NSFont, adv: Float, pad: Float, cw: Int, ch: Int) {
             let font = NSFont.monospacedSystemFont(ofSize: CGFloat(Float(size) * s), weight: size == 11 ? .regular : size >= 17 ? .bold : .semibold)
             let adv = Float(("0" as NSString).size(withAttributes: [.font: font]).width), pad = (3 * s).rounded(.up)
@@ -163,7 +167,7 @@ final class Hud {
     }
     private func line(_ p: Double...) {
         for i in stride(from: 0, to: p.count, by: 4) { stroke(p[i], p[i + 1], p[i + 2], p[i + 3], 1.9, F4(0.03, 0.06, 0.1, 0.35)) }
-        for i in stride(from: 0, to: p.count, by: 4) { stroke(p[i], p[i + 1], p[i + 2], p[i + 3], 0.8, Self.paper) }
+        for i in stride(from: 0, to: p.count, by: 4) { stroke(p[i], p[i + 1], p[i + 2], p[i + 3], 0.8, style.ink) }
     }
     private func ring(_ x: Double, _ y: Double, _ r: Double, _ half: Float, _ c: F4) {
         let e = Float(r) + half + 2, o = SIMD2(Float(x), Float(y)), k = [SIMD2<Float>(-e, -e), SIMD2(e, -e), SIMD2(-e, e), SIMD2(e, e)]
@@ -187,6 +191,104 @@ final class Hud {
         }
     }
 
+    // MARK: each aircraft's own
+
+    /// How one aircraft's instruments look: the colour of its markings, its highlight and glass, the corners, and what sits at the bottom.
+    struct Style { var name = "", ink = Hud.paper, accent = Hud.orange, back = Hud.rgb(0x0a1420), round = 10.0, panel = Cluster.glass, engines = 1, red = 27.0 }
+    /// Small aircraft screens, war-time dials, fighter, airliner engine arcs, and very fast.
+    enum Cluster { case glass, dials, combat, engines, speed }
+    static func style(_ kind: String) -> Style {
+        func s(_ name: String, _ ink: Int, _ accent: Int, _ back: Int, _ round: Double, _ panel: Cluster, _ engines: Int = 1, _ red: Double = 27) -> Style { Style(name: name, ink: rgb(ink), accent: rgb(accent), back: rgb(back), round: round, panel: panel, engines: engines, red: red) }
+        switch kind {
+        case "prop": return s("PROP PLANE", 0xf2f5f8, 0xff8a3d, 0x0a1420, 10, .glass)
+        case "c172": return s("CESSNA 172", 0xffffff, 0x35e0e8, 0x10161e, 4, .glass, 1, 27)
+        case "sr22": return s("CIRRUS SR22", 0xffffff, 0xff5fd2, 0x0d0f1c, 14, .glass, 1, 27)
+        case "extra": return s("EXTRA 300", 0xffffff, 0xffe14a, 0x1c0d12, 6, .glass, 1, 27)
+        case "spit": return s("SPITFIRE IX", 0xf0e2bd, 0xd9a441, 0x18140c, 3, .dials, 1, 30)
+        case "p51": return s("P-51 MUSTANG", 0xe8efd8, 0xf2c14e, 0x11170f, 3, .dials, 1, 30)
+        case "jet": return s("FIGHTER JET", 0x9dffb0, 0x9dffb0, 0x06140c, 2, .combat)
+        case "f16": return s("F-16 FALCON", 0x7dff8a, 0xd8ff7d, 0x04120a, 0, .combat)
+        case "f18": return s("F/A-18 HORNET", 0x8dffd0, 0xffd45c, 0x04141a, 0, .combat, 2)
+        case "f15": return s("F-15 EAGLE", 0xc8ff6a, 0xffb347, 0x101404, 0, .combat, 2)
+        case "f22": return s("F-22 RAPTOR", 0x9fe8ff, 0x58ffc9, 0x050b14, 0, .combat, 2)
+        case "airliner": return s("AIRLINER", 0xf2f5f8, 0x57e389, 0x0a1420, 10, .engines, 2)
+        case "a320": return s("A320", 0xf2fff4, 0x45f06a, 0x0b1116, 5, .engines, 2)
+        case "a388": return s("A380", 0xf2fff4, 0x45f06a, 0x101522, 12, .engines, 4)
+        case "b738": return s("737-800", 0xffffff, 0xff66e0, 0x14110d, 3, .engines, 2)
+        case "b744": return s("747-400", 0xffffff, 0xff66e0, 0x17130e, 5, .engines, 4)
+        case "b77w": return s("777-300ER", 0xffffff, 0xff66e0, 0x0c1320, 8, .engines, 2)
+        case "b789": return s("787-9", 0xffffff, 0x66d9ff, 0x081024, 14, .engines, 2)
+        case "conc": return s("CONCORDE", 0xfff1d6, 0xffa53d, 0x1a1008, 3, .engines, 4)
+        case "sr71": return s("SR-71", 0xffc46b, 0xff6a3d, 0x140804, 2, .speed, 2)
+        case "hyper": return s("HYPERSONIC", 0xffd9c2, 0xff7a45, 0x1a0b10, 16, .speed, 2)
+        case "endless": return s("INFINITY", 0xe6d6ff, 0xb18cff, 0x100a24, 16, .speed, 2)
+        default: return Style()
+        }
+    }
+    static func faded(_ c: F4, _ a: Float) -> F4 { F4(c.x, c.y, c.z, a) }
+    /// Where the aircraft's own panel goes: bottom middle, where there is room for it.
+    static func cluster(_ d: HudData, _ w: Double, _ h: Double) -> Panel? {
+        guard !d.kind.isEmpty, !d.big, h >= 640 else { return nil }
+        let half = 170.0, x = w / 2
+        guard x - half > ((d.field?.active ?? false) ? 608 : d.cockpit ? 200 : 312), x + half < w - 220 else { return nil }
+        return Panel(x0: x - half, y0: h - 150, x1: x + half, y1: h - 46)
+    }
+    private func gauge(_ x: Double, _ y: Double, _ r: Double, _ part: Double, _ value: String, _ name: String, red: Bool = false) {
+        let from = 140.0, sweep = 260.0, p = clamp(part, 0, 1)
+        func at(_ a: Double, _ k: Double) -> (Double, Double) { (x + cos(a * rad) * k, y + sin(a * rad) * k) }
+        for i in 0...26 { let t = Double(i) / 26, a = from + sweep * t, q = at(a, r), o = at(a, r - (i % 13 == 0 ? 7 : 4)); stroke(q.0, q.1, o.0, o.1, 0.7, t > 0.88 ? Self.rgb(0xff5a4a) : t <= p ? style.accent : Self.faded(style.ink, 0.45)) }
+        let tip = at(from + sweep * p, r - 9); stroke(x, y, tip.0, tip.1, 1.4, red ? Self.rgb(0xff5a4a) : style.ink); ring(x, y, 2.5, 1.5, style.accent)
+        text(value, x, y + r * 0.52, 13, .center, red ? Self.rgb(0xff5a4a) : style.ink); text(name, x, y + r + 5, 11, .center, Self.faded(style.ink, 0.75))
+    }
+    private func lamp(_ name: String, _ x: Double, _ y: Double, _ on: Bool, _ c: F4? = nil) {
+        let W = Double(name.count) * Double(fonts[11]?.advance ?? 7) + 12
+        box(x - W / 2, y - 9, W, 18, on ? Self.faded(c ?? style.accent, 0.9) : Self.faded(style.ink, 0.10), round: min(style.round, 4))
+        text(name, x, y, 11, .center, on ? Self.rgb(0x07101a) : Self.faded(style.ink, 0.55))
+    }
+    @inline(never) private func cluster(_ d: HudData, _ p: Panel) {
+        let cx = (p.x0 + p.x1) / 2, top = p.y0, mid = top + 62, burner = d.boost > 0.3
+        if abs(d.g) < 1.02 && d.onGround || d.kind != peakOf { peak = 1; low = 1; peakOf = d.kind }
+        peak = max(peak, d.g); low = min(low, d.g)
+        box(p.x0, top, p.x1 - p.x0, p.y1 - top, Self.faded(style.back, 0.68), round: style.round)
+        box(p.x0 + 14, top, p.x1 - p.x0 - 28, 2, style.accent)
+        text(style.name, cx, top + 13, 12, .center, style.accent)
+        let knots = d.ias * 1.94384, feet = d.alt * 3.28084
+        switch style.panel {
+        case .dials: // round dials on a war-time panel
+            gauge(cx - 112, mid, 32, knots / 450, "\(Int(knots.rounded()))", "AIRSPEED")
+            gauge(cx - 37, mid, 32, (800 + d.power * 2200) / 3200, "\(Int((800 + d.power * 2200) / 100))", "RPM x100")
+            gauge(cx + 37, mid, 32, 0.5 + (d.throttle * 24 - 8) / 40, String(format: "%+.0f", d.throttle * 24 - 8), "BOOST", red: d.throttle > 0.97)
+            gauge(cx + 112, mid, 32, 0.5 + d.climb * 196.85 / 8000, "\(Int(d.climb * 196.85 / 100))", "CLIMB")
+        case .glass:
+            let rpm = 700 + d.power * (style.red * 100 - 700)
+            gauge(cx - 108, mid, 32, rpm / (style.red * 100 + 200), "\(Int(rpm / 10) * 10)", "RPM", red: rpm > style.red * 100 - 20)
+            if d.kind == "extra" { // aerobatics: how hard it has pulled and pushed
+                gauge(cx, mid, 32, (d.g + 6) / 15, String(format: "%.1f", d.g), "G", red: d.g > 7 || d.g < -5)
+                text(String(format: "max %+.1f", peak), cx + 104, mid - 12, 13, .center, style.ink); text(String(format: "min %+.1f", low), cx + 104, mid + 10, 13, .center, style.ink)
+            } else {
+                gauge(cx, mid, 32, 0.5 + d.climb * 196.85 / 4000, "\(Int((d.climb * 196.85 / 50).rounded()) * 50)", "VS FPM")
+                lamp("FLAPS \(Int((d.flaps * 100).rounded()))", cx + 108, mid - 18, d.flaps > 0); lamp(d.kind == "sr22" ? "CHUTE" : "CARB", cx + 108, mid + 4, false); lamp("BRAKE", cx + 108, mid + 26, d.brake, Self.orange)
+            }
+        case .combat:
+            gauge(cx - 112, mid, 32, (d.g + 3) / 12, String(format: "%.1f", d.g), "G", red: d.g > 7.5)
+            gauge(cx - 37, mid, 32, d.alpha / 30, String(format: "%.0f°", d.alpha), "AOA", red: d.alpha > 24)
+            text(String(format: "M %.2f", d.mach), cx + 38, mid - 14, 18, .center, style.ink); text(String(format: "peak %.1f g", peak), cx + 38, mid + 10, 11, .center, style.ink)
+            text("\(style.engines == 2 ? "2x " : "")\(Int((d.power * 100).rounded()))%", cx + 38, mid + 28, 13, .center, style.accent)
+            lamp("A/B", cx + 122, mid - 18, burner, Self.orange); lamp(d.kind == "f22" ? "STEALTH" : d.kind == "f18" ? "HOOK" : "ARM", cx + 122, mid + 4, d.kind == "f22" && d.gearDown == false); lamp("BRK", cx + 122, mid + 26, d.brake, Self.orange)
+        case .engines: // one arc for each engine
+            let n = style.engines, gap = n == 4 ? 62.0 : 84, first = cx - 36 - gap * Double(n - 1) / 2, n1 = 22 + d.power * 78
+            for i in 0..<n { gauge(first + gap * Double(i), mid, n == 4 ? 27 : 32, n1 / 110, "\(Int(n1.rounded()))", n == 4 ? "ENG \(i + 1)" : "N1 ENG \(i + 1)") }
+            if d.kind == "conc" { lamp("REHEAT", cx + 130, mid - 18, burner, Self.orange); text(String(format: "M %.2f", d.mach), cx + 130, mid + 6, 14, .center, style.ink); lamp("NOSE", cx + 130, mid + 28, d.gearDown) }
+            else { lamp("FLAPS \(Int((d.flaps * 100).rounded()))", cx + 122, mid - 18, d.flaps > 0); lamp("GEAR", cx + 122, mid + 4, d.gearDown); lamp("SPOILER", cx + 122, mid + 26, d.brake, Self.orange) }
+        case .speed:
+            let air = max(216.65, 288.15 - 0.0065 * d.alt), skin = air * (1 + 0.18 * d.mach * d.mach) - 273.15
+            gauge(cx - 110, mid, 32, d.power, "\(Int((d.power * 100).rounded()))", "THRUST %", red: burner)
+            text(String(format: "%.2f", d.mach), cx, mid - 10, 30, .center, style.ink); text("MACH", cx, mid + 17, 11, .center, style.accent)
+            text("FL\(max(0, Int(feet / 100)))", cx, mid + 33, 13, .center, style.ink)
+            gauge(cx + 110, mid, 32, skin / 600, "\(Int(skin))°", "SKIN C", red: skin > 420)
+        }
+    }
+
     // MARK: instruments
 
     /// width and height in points. `data` nil draws only the credit and message.
@@ -194,6 +296,7 @@ final class Hud {
         if Float(s) != scale { build(Float(s)) }
         tags.removeAll(keepingCapacity: true); v.removeAll(keepingCapacity: true)
         var out: [HudBatch] = []
+        style = Self.style(data?.kind ?? "")
         func flush(_ texture: MTLTexture? = nil, clip: F4 = .zero) { if !v.isEmpty { out.append(HudBatch(vertices: v, texture: texture ?? atlas, clip: clip, scale: scale)); v.removeAll(keepingCapacity: true) } }
         if let d = data {
             // The big map takes the right side of the window, below the stats if there is room.
@@ -255,6 +358,7 @@ final class Hud {
         }
         if d.cockpit { ladder(cx, cy, d) } else if !(d.field?.active ?? false) { horizon(253, h - 100, d) }
         status(d, h)
+        if let spot = Self.cluster(d, w, h) { cluster(d, spot) }
         if !d.warning.isEmpty { text(d.warning, cx, cy - tapeH / 2 + 6, 24, .center, Self.orange) }
         if let r = d.race {
             text(formatTime(r.time), 28, 38, 30)
@@ -303,7 +407,7 @@ final class Hud {
     /// Power, fuel, wheels and flaps together in the bottom corner.
     @inline(never) private func status(_ d: HudData, _ h: Double) {
         let tall = Self.statusTall(d), x = 16.0, W = 174.0, top = h - 40 - tall, track = F4(Self.paper.x, Self.paper.y, Self.paper.z, 0.16)
-        glass(x, top, W, tall)
+        box(x, top, W, tall, Self.faded(style.back, 0.55), round: style.round); box(x + 10, top, W - 20, 2, style.accent)
         var y = top + 17
         func meter(_ name: String, _ value: String, _ part: Double, _ color: F4) {
             text(name, x + 12, y, 12); text(value, x + W - 12, y, 13, .right, color)
@@ -331,30 +435,30 @@ final class Hud {
     private func tape(_ x: Double, _ y: Double, _ H: Double, _ value: Double, _ unit: Double, _ major: Int, _ side: Double) {
         guard H > 40 else { return }
         let px = 11.0
-        glass(side > 0 ? x - 6 : x - 66, y - H / 2 - 6, 72, H + 12, 0.30)
+        box(side > 0 ? x - 6 : x - 66, y - H / 2 - 6, 72, H + 12, Self.faded(style.back, 0.34), round: style.round)
         line(x, y - H / 2, x, y + H / 2)
         let lo = max(0, Int((value / unit - H / 2 / px).rounded(.up))), hi = Int((value / unit + H / 2 / px).rounded(.down))
         if lo <= hi { for i in lo...hi {
             let ty = y - (Double(i) - value / unit) * px, big = i % major == 0
             line(x, ty, x + side * (big ? 12 : 6), ty)
-            if big && abs(ty - y) > 22 { text(String(i * Int(unit)), x + side * 18, ty, 13, side > 0 ? .left : .right) }
+            if big && abs(ty - y) > 22 { text(String(i * Int(unit)), x + side * 18, ty, 13, side > 0 ? .left : .right, style.ink) }
         } }
         let shown = String(Int(value.rounded())), wide = max(78, Double(shown.count) * Double(fonts[19]?.advance ?? 11) + 20), bx = side > 0 ? x + 10 : x - 10 - wide
-        box(bx, y - 16, wide, 32, Self.paper, round: 5); box(bx + 1.5, y - 14.5, wide - 3, 29, Self.rgb(0x0b1622), round: 4)
-        text(shown, bx + wide - 9, y, 19, .right)
+        box(bx, y - 16, wide, 32, style.accent, round: style.round / 2); box(bx + 1.5, y - 14.5, wide - 3, 29, style.back, round: style.round / 2 - 1)
+        text(shown, bx + wide - 9, y, 19, .right, style.ink)
     }
 
     private func compass(_ x: Double, _ y: Double, _ W: Double, _ heading: Double) {
         let px = W / 90, names = [0: "N", 90: "E", 180: "S", 270: "W", 45: "NE", 135: "SE", 225: "SW", 315: "NW"]
-        glass(x - W / 2 - 6, y - 24, W + 12, 70, 0.34)
+        box(x - W / 2 - 6, y - 24, W + 12, 70, Self.faded(style.back, 0.36), round: style.round)
         var a = Int(((heading - 45) / 5).rounded(.up)) * 5
         while Double(a) <= heading + 45 {
             let tx = x + (Double(a) - heading) * px, n = ((a % 360) + 360) % 360
             line(tx, y, tx, y + (n % 15 == 0 ? 10 : 6))
-            if n % 15 == 0 { text(names[n] ?? String(n), tx, y - 12, 13, .center) }
+            if n % 15 == 0 { text(names[n] ?? String(n), tx, y - 12, 13, .center, style.ink) }
             a += 5
         }
-        text(String(format: "%03d°", Int(heading.rounded()) % 360), x, y + 33, 17, .center)
+        text(String(format: "%03d°", Int(heading.rounded()) % 360), x, y + 33, 17, .center, style.accent)
     }
 
     /// Leads to the closest runway: an arrow to steer by, a tick on the compass, boxes in the sky to fly through, and gauges for the last part.
@@ -443,7 +547,7 @@ final class Hud {
     /// The closest airports in the direction of flight. Each small dial shows the runway as it lies compared with your nose, which points up.
     private func airports(_ d: HudData, _ w: Double, _ h: Double) {
         glass(14, 86, 410, 26 + Double(d.ports.count) * 38)
-        text("Airports ahead · \(d.pad ? "D-pad left or right" : "press \(d.ports.count == 1 ? "1" : d.ports.count == 2 ? "1 or 2" : "1, 2 or 3")")", 26, 99, 12, .left, F4(Self.paper.x, Self.paper.y, Self.paper.z, 0.7))
+        text("\(d.ports.allSatisfy { abs($0.off) <= 70 } ? "Airports ahead" : "Closest airports") · \(d.pad ? "D-pad left or right" : "press \(d.ports.count == 1 ? "1" : d.ports.count == 2 ? "1 or 2" : "1, 2 or 3")")", 26, 99, 12, .left, F4(Self.paper.x, Self.paper.y, Self.paper.z, 0.7))
         func way(_ a: Double) -> String { abs(a) < 3 ? "ahead" : "\(Int(abs(a).rounded()))° \(a > 0 ? "right" : "left")" }
         for (i, p) in d.ports.enumerated() {
             let y = 125 + Double(i) * 38, c = p.chosen ? Self.sky : Self.paper, a = (p.turn - 90) * rad, ux = cos(a), uy = sin(a)
@@ -462,8 +566,8 @@ final class Hud {
     private func horizon(_ x: Double, _ y: Double, _ d: HudData) {
         let e: Float = 48, o = SIMD2(Float(x), Float(y)), k = [SIMD2<Float>(-e, -e), SIMD2(e, -e), SIMD2(-e, e), SIMD2(e, e)]
         quad(k.map { $0 + o }, k, Self.paper, F4(4, Float(-d.pitch * 1.5), Float(sin(d.bank * rad)), Float(cos(d.bank * rad))))
-        ring(x, y, 46, 1, Self.paper)
-        for (a, b, c, e) in [(-24.0, 0.0, -9.0, 0.0), (-9, 0, 0, 6), (0, 6, 9, 0), (9, 0, 24, 0)] { stroke(x + a, y + b, x + c, y + e, 1.5, Self.orange) }
+        ring(x, y, 46, 1, style.ink)
+        for (a, b, c, e) in [(-24.0, 0.0, -9.0, 0.0), (-9, 0, 0, 6), (0, 6, 9, 0), (9, 0, 24, 0)] { stroke(x + a, y + b, x + c, y + e, 1.5, style.accent) }
     }
 
     private func ladder(_ x: Double, _ y: Double, _ d: HudData) {
@@ -478,7 +582,7 @@ final class Hud {
             if p != 0 { let q = at(-W - 8, ly); text(String(Int(abs(p))), q.0, q.1, 13, .right); let k = p > 0 ? 7.0 : -7; seg(-W, ly, -W, ly + k); seg(W, ly, W, ly + k) }
         }
         line(x - 22, y, x - 8, y, x + 8, y, x + 22, y, x, y - 3, x, y + 3)
-        ring(x + d.beta * px, y + d.alpha * px, 7, 1, Self.orange) // where the aircraft is actually going
+        ring(x + d.beta * px, y + d.alpha * px, 7, 1, style.accent) // where the aircraft is actually going
     }
 
     private func target(_ t: HudData.Target, _ w: Double, _ h: Double, _ metric: Bool) {

@@ -1297,7 +1297,7 @@ final class Game: ObservableObject {
         }
         let show = (mode == .fly || mode == .paused || mode == .finished) && !hudHidden && plane != nil
         let left = toast.until - globe.now
-        scene.hud = hud.draw(show ? instruments() : nil, width: viewSize.x, height: viewSize.y, scale: scale, google: scene.photoreal, credit: mode == .menu ? "" : scene.photoreal ? photo.credit : (globe.usedSaved ? Offline.credit : globe.source.credit(local.lon, local.lat)) + "  ·  " + Globe.elevationCredit + "  ·  " + City.credit + (pick.sky == "live" ? "  ·  " + Weather.credit : ""),
+        scene.hud = hud.draw(show ? instruments() : nil, width: viewSize.x, height: viewSize.y, scale: scale, google: scene.photoreal, credit: mode == .menu ? "" : scene.photoreal ? photo.credit : (globe.usedSaved ? Offline.credit : globe.credit(local.lon, local.lat)) + "  ·  " + Globe.elevationCredit + "  ·  " + City.credit + (pick.sky == "live" ? "  ·  " + Weather.credit : ""),
                              toast: left > 0 && mode != .loading && mode != .menu ? (toast.text, min(1, left * 4)) : nil, flash: flash)
         return scene
     }
@@ -1333,7 +1333,7 @@ final class Game: ObservableObject {
     private func instruments() -> HudData {
         let s = plane!, a = s.attitude(local), agl = env.alt - (env.ground ?? 0) - s.spec.gearHeight, climb = dot(s.vel, local.up)
         var d = HudData(metric: opts.units == "metric", ias: s.ias, alt: env.alt, agl: agl, climb: climb, heading: a.heading, pitch: a.pitch, bank: a.bank, g: s.onGround ? 1 : s.g, throttle: s.throttle, power: s.power)
-        d.plainMap = photoreal
+        d.plainMap = photoreal; d.kind = s.spec.type.isEmpty ? s.spec.id : s.spec.type
         d.gearFixed = s.spec.gearFixed; d.gearDown = s.gearPos > 0.95; d.gearMoving = s.gearPos > 0.02 && s.gearPos < 0.95
         if s.taxis(stick) { d.taxi = dot(s.vel, s.f) }
         d.flaps = s.flaps; d.brake = stick.brake; d.onGround = s.onGround; d.cockpit = view == 1
@@ -1487,6 +1487,7 @@ final class Game: ObservableObject {
             aheadAt = globe.now + 0.5
             airports = Airport.grouped(airfields.strips.filter { $0.length >= least })
             ahead = Airport.ahead(airports, from: here, heading: hdg, listed: ahead.map(\.at))
+            if ahead.isEmpty { ahead = Airport.closest(airports, to: here) } // none in front: the list still says where to go
         }
         func find(_ p: SIMD2<Double>?) -> Airport? { p.flatMap { p in airports.min { Strip.metres($0.at, p) < Strip.metres($1.at, p) }.flatMap { Strip.metres($0.at, p) < 2500 ? $0 : nil } } }
         var port = find(picked)

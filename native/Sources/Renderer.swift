@@ -551,7 +551,7 @@ final class Renderer {
                 var u = TileU(offset: F4(F3(n.centre - s.camera.pos), fade), parentUV: n.parentUV, maskUV: n.maskUV, size: F4(Float(n.key.metres), n.grain, globe.refine ? 1 : 0, 0))
                 e.setVertexBuffer(mesh, offset: 0, index: 0)
                 e.setVertexBytes(&u, length: MemoryLayout<TileU>.stride, index: 1); e.setFragmentBytes(&u, length: MemoryLayout<TileU>.stride, index: 1)
-                e.setFragmentTexture(tex, index: 0); e.setFragmentTexture(n.parentTexture ?? tex, index: 1); e.setFragmentTexture(n.mask?.texture ?? blank, index: 6); if s.lit > 0.01 { e.setFragmentTexture(n.mask?.lights ?? blank, index: 7) }
+                e.setFragmentTexture(tex, index: 0); e.setFragmentTexture(n.parentTexture ?? tex, index: 1); e.setFragmentTexture(n.mask?.texture ?? blank, index: 6); e.setFragmentTexture(n.mask?.lights ?? blank, index: 7)
                 e.drawIndexedPrimitives(type: .triangle, indexCount: globe.indexCount, indexType: .uint16, indexBuffer: globe.indices, indexBufferOffset: 0); calls += 1
             }
             e.setFragmentTexture(blank, index: 7)
@@ -683,7 +683,7 @@ final class Renderer {
         let list = tileBuffers[slot].contents().bindMemory(to: TileA.self, capacity: most); var n = 0, uses: [MTLResource] = []; uses.reserveCapacity(globe.drawn.count * 4)
         for t in globe.drawn where n < most {
             guard let mesh = t.mesh, let tex = t.texture else { continue }
-            let old = t.parentTexture, mask = t.mask?.texture ?? blank, street = s.lit > 0.01 ? t.mask?.lights ?? blank : blank
+            let old = t.parentTexture, mask = t.mask?.texture ?? blank, street = t.mask?.lights ?? blank
             list[n] = TileA(u: TileU(offset: F4(F3(t.centre - s.camera.pos), old == nil ? 1 : Float(clamp((now - t.shownAt) / 0.4, 0, 1))), parentUV: t.parentUV, maskUV: t.maskUV, size: F4(Float(t.key.metres), t.grain, globe.refine ? 1 : 0, 0)),
                             mesh: mesh.gpuAddress, tex: tex.gpuResourceID, parent: (old ?? tex).gpuResourceID, mask: mask.gpuResourceID, street: street.gpuResourceID)
             uses.append(mesh); uses.append(tex); uses.append(mask); if let old { uses.append(old) }; if street !== blank { uses.append(street) }; n += 1

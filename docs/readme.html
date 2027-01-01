@@ -29,7 +29,7 @@
 <p>It needs macOS 14 or later (tested on Apple silicon) and an internet connection for its maps.</p>
 <p><a href="#install-on-mac">Install on Mac</a> · <a href="#security-and-privacy">Security and privacy</a> · <a href="#who-made-it">Who made it</a></p>
 <p><strong>Coded by AI, flown by a human.</strong> The code was written by Claude, Anthropic's AI model, with TechLegend24 directing and play-testing.</p>
-<p><a target="_blank" rel="noopener noreferrer" href="docs/screenshots/sydney.jpg"><img src="docs/screenshots/sydney.jpg" alt="Sydney at sunset from an airliner" style="max-width: 100%;"></a></p>
+<p><a target="_blank" rel="noopener noreferrer" href="screenshots/sydney.jpg"><img src="screenshots/sydney.jpg" alt="Sydney at sunset from an airliner" style="max-width: 100%;"></a></p>
 <table>
 <thead>
 <tr>
@@ -39,15 +39,15 @@
 </thead>
 <tbody>
 <tr>
-<td><a target="_blank" rel="noopener noreferrer" href="docs/screenshots/matterhorn.jpg"><img src="docs/screenshots/matterhorn.jpg" alt="The Matterhorn" style="max-width: 100%;"></a></td>
-<td><a target="_blank" rel="noopener noreferrer" href="docs/screenshots/new-york.jpg"><img src="docs/screenshots/new-york.jpg" alt="New York" style="max-width: 100%;"></a></td>
+<td><a target="_blank" rel="noopener noreferrer" href="screenshots/matterhorn.jpg"><img src="screenshots/matterhorn.jpg" alt="The Matterhorn" style="max-width: 100%;"></a></td>
+<td><a target="_blank" rel="noopener noreferrer" href="screenshots/new-york.jpg"><img src="screenshots/new-york.jpg" alt="New York" style="max-width: 100%;"></a></td>
 </tr>
 <tr>
-<td><a target="_blank" rel="noopener noreferrer" href="docs/screenshots/yosemite.jpg"><img src="docs/screenshots/yosemite.jpg" alt="Yosemite Valley" style="max-width: 100%;"></a></td>
-<td><a target="_blank" rel="noopener noreferrer" href="docs/screenshots/rio.jpg"><img src="docs/screenshots/rio.jpg" alt="Rio de Janeiro" style="max-width: 100%;"></a></td>
+<td><a target="_blank" rel="noopener noreferrer" href="screenshots/yosemite.jpg"><img src="screenshots/yosemite.jpg" alt="Yosemite Valley" style="max-width: 100%;"></a></td>
+<td><a target="_blank" rel="noopener noreferrer" href="screenshots/rio.jpg"><img src="screenshots/rio.jpg" alt="Rio de Janeiro" style="max-width: 100%;"></a></td>
 </tr>
 <tr>
-<td><a target="_blank" rel="noopener noreferrer" href="docs/screenshots/cockpit.jpg"><img src="docs/screenshots/cockpit.jpg" alt="Fighter jet cockpit over the Grand Canyon" style="max-width: 100%;"></a></td>
+<td><a target="_blank" rel="noopener noreferrer" href="screenshots/cockpit.jpg"><img src="screenshots/cockpit.jpg" alt="Fighter jet cockpit over the Grand Canyon" style="max-width: 100%;"></a></td>
 <td></td>
 </tr>
 </tbody>
@@ -68,7 +68,7 @@
 </ul>
 <p>The maps, imagery and elevation data belong to their providers, credited in the game and under the screenshots.</p>
 <div class="markdown-heading"><h2 class="heading-element">Security and privacy</h2><a id="user-content-security-and-privacy" class="anchor" aria-label="Permalink: Security and privacy" href="#security-and-privacy"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
-<p>No accounts, ads or analytics. No administrator or root password. The full details are in <a href="SECURITY.md">SECURITY.md</a>.</p>
+<p>No accounts, ads or analytics. No administrator or root password. The full details are in <a href="security.html">SECURITY.md</a>.</p>
 <ul>
 <li>The app is not signed or checked by Apple, and runs with the same access as your user account. Only install it if you trust whoever published it.</li>
 <li>macOS may ask to use your local network, only when you turn on Wi-Fi multiplayer. With the firewall on, it may also ask about incoming connections.</li>
@@ -397,10 +397,10 @@
 <code>Bench.swift</code> has the picture, race and frame rate checks, with usage at the top of the file. They never touch saved settings.</li>
 </ul>
 <div class="markdown-heading"><h2 class="heading-element">Data and credits</h2><a id="user-content-data-and-credits" class="anchor" aria-label="Permalink: Data and credits" href="#data-and-credits"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
-<p>See <a href="licences.html">LEGAL.md</a> for every source and its terms.</p>
+<p>See <a href="https://github.com/TechLegend24/Skybound/blob/main/SOURCES.md">SOURCES.md</a> for where everything comes from, and <a href="licences.html">LEGAL.md</a> for the terms.</p>
 <ul>
 <li>Photographed skies are from Poly Haven (polyhaven.com), CC0, free for any use. <code>native/Tools/skies.swift</code> packs them.</li>
-<li>Ground pictures: national aerial photography from the U.S. Geological Survey (public domain), swisstopo, basemap.at, PDOK (Netherlands), IGN (France), PNOA (Spain) and GSI (Japan), each shown with its credit, and Sentinel-2 cloudless by EOX everywhere else (CC BY-NC-SA, non-commercial only; detail down to about 10 m). Their terms apply, so check them before distributing or selling anything made with them.</li>
+<li>Ground pictures: national aerial photography from the U.S. Geological Survey (public domain), swisstopo, basemap.at, PDOK (Netherlands), IGN (France), PNOA (Spain), GSI (Japan) and the national surveys of Luxembourg, Slovenia, Czechia, Estonia and seven German states, each shown with its credit, and Sentinel-2 cloudless by EOX everywhere else (CC BY-NC-SA, non-commercial only; detail down to about 10 m). Their terms apply, so check them before distributing or selling anything made with them.</li>
 <li>The game sharpens the pictures and adds fine ground texture as it draws them. Options can turn that off, switch to Sentinel-2 everywhere, use your own tile address, or use Esri, MapTiler, Mapbox or Azure Maps with your own key (you are responsible for their terms and charges; keys stay on your Mac). Tasmania's state pictures (CC BY-NC-ND, not altered) can be chosen too, and New Zealand LINZ (CC BY) with a free key.</li>
 <li>Offline areas follow the rules of the map services: OpenFreeMap allows up to 3,000 squares and 50 MB for each area, four at a time. Do not raise these limits in <code>native/Sources/Offline.swift</code>. Sentinel-2 cloudless is for non-commercial use only.</li>
 <li>Place search uses OpenStreetMap's Nominatim. The globe is CesiumJS (Apache 2.0). Runway positions are from OurAirports.</li>

@@ -299,7 +299,7 @@ do { // a quarter of an hour at an airport with two runways: arrivals and depart
 // Open pictures only
 do {
     let asked = Source.all.flatMap { $0.layers.map(\.url) } + [Source.still(0, 0, 1000, 1000, 64, 64).absoluteString]
-    check("every map comes from a server listed in LEGAL.md", asked.allSatisfy { a in ["nationalmap.gov", "geo.admin.ch", "wien.gv.at", "pdok.nl", "geopf.fr", "ign.es", "gsi.go.jp", "eox.at", "thelist.tas.gov.au", "linz.govt.nz"].contains { a.contains($0) } }, asked)
+    check("every map comes from a server listed in LEGAL.md", asked.allSatisfy { a in ["nationalmap.gov", "geoportail.lu", "eprostor.gov.si", "cuzk.gov.cz", "maaamet.ee", "geodaten", "bayern.de", "niedersachsen.de", "geobasis-bb.de", "geoportal-th.de", "hessen.de", "rlp.de", "lgl-bw.de", "geo.admin.ch", "wien.gv.at", "pdok.nl", "geopf.fr", "ign.es", "gsi.go.jp", "eox.at", "thelist.tas.gov.au", "linz.govt.nz"].contains { a.contains($0) } }, asked)
     check("every map falls back to Sentinel-2", Source.all.allSatisfy { $0.layers.last?.url == Source.sentinel.url && $0.credit.contains("EOxCloudless") })
     check("a map choice that no longer exists gives the default", Source.named("gone").id == "usgs")
     check("maps with your own key are secure addresses with a place for the key, and need one", Source.services.allSatisfy { Source.usable($0.address) && $0.address.contains("{key}") && Source.named($0.id).layers.map(\.url) == [Source.sentinel.url] })
@@ -461,6 +461,32 @@ do {
         for c in t.craft where c.path != nil { if c.path!.strip == other { others += 1; continue }; if i > 50 { close = min(close, length(c.pos - pos)) }; if i > 600, c.onGround { rolling += 1 } } }
     check("nobody rolls on the player's runway or the one across it", rolling == 0, rolling)
     check("nor comes close to the player waiting there", close > 250, close); check("others carry on beside it", others > 100, others)
+}
+do { // every aircraft has instruments of its own
+    let metal = MTLCreateSystemDefaultDevice()!, hud = Hud(device: metal, globe: Globe(device: metal))
+    let kinds = (Spec.real + Spec.all).map { $0.type.isEmpty ? $0.id : $0.type }
+    check("every aircraft has its own instruments", kinds.allSatisfy { !Hud.style($0).name.isEmpty }, kinds.filter { Hud.style($0).name.isEmpty })
+    for kind in kinds { var d = HudData(metric: false, ias: 120, alt: 900, agl: 500, climb: 3, heading: 40, pitch: 2, bank: 5, g: 1.2, throttle: 0.7, power: 0.7); d.kind = kind
+        check("\(kind): its panel draws", Hud.cluster(d, 1600, 1000) != nil && !hud.draw(d, width: 1600, height: 1000, scale: 2, credit: "", toast: nil, flash: 0).isEmpty) }
+}
+do { // airports are listed even with none in front
+    let at = { (lon: Double) in Airport(name: "\(lon)", strips: [], at: SIMD2(lon, 0)) }, all = [at(0.3), at(-0.1), at(0.5), at(0.2)]
+    check("with none in front, the closest come first", Airport.closest(all, to: .zero).map(\.name) == ["-0.1", "0.2", "0.3"])
+}
+do { // map servers that draw to order are told the square's edges
+    check("the whole world's edges", TileKey(z: 0, x: 0, y: 0).mercator == "-20037508.34,-20037508.34,20037508.34,20037508.34", TileKey(z: 0, x: 0, y: 0).mercator)
+    check("north-west quarter", TileKey(z: 1, x: 0, y: 0).mercator == "-20037508.34,0.00,0.00,20037508.34", TileKey(z: 1, x: 0, y: 0).mercator)
+    let odd = Source.all.flatMap(\.layers).map(\.credit).joined().filter { !($0.isASCII || "°−·©←↑→↓–ČÚ".contains($0)) }
+    check("every map's credit can be written on screen", odd.isEmpty, odd)
+}
+do { // a company is named only when its pictures are on screen
+    for id in Source.services.map(\.id) + ["custom"] {
+        let s = Source.named(id), none = s.shown(0, 0, arrived: false, refused: false), no = s.shown(0, 0, arrived: false, refused: true)
+        check("no company named before its pictures arrive: " + id, none == "Imagery: " + Source.eoxCredit, none)
+        check("a refused key is said: " + id, no.hasPrefix(none) && no.contains("refused"), no)
+        check("named once they do: " + id, s.shown(0, 0, arrived: true, refused: false) == s.credit(0, 0))
+    }
+    check("open maps keep their credit", Source.named("usgs").shown(8, 47, arrived: false, refused: false) == Source.named("usgs").credit(8, 47))
 }
 print("\(count - failed)/\(count) passed"); exit(failed == 0 ? 0 : 1)
 

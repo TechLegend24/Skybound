@@ -35,7 +35,7 @@ The game needs the internet for maps. Every service it contacts sees your IP add
 
 | Service | What it is sent |
 | --- | --- |
-| Map, height and building servers (USGS, the national map services of Switzerland, Austria, the Netherlands, France, Spain and Japan, your own tile address if you give one, Esri, MapTiler, Mapbox or Azure Maps if you choose one and give your key, EOX, OpenFreeMap, Amazon-hosted elevation tiles and Australian state map services) | Which map squares you are flying over |
+| Map, height and building servers (USGS, the national map services of Switzerland, Austria, the Netherlands, France, Spain, Japan, Luxembourg, Slovenia, Czechia, Estonia and seven German states, your own tile address if you give one, Esri, MapTiler, Mapbox or Azure Maps if you choose one and give your key, EOX, OpenFreeMap, Amazon-hosted elevation tiles and Australian state map services) | Which map squares you are flying over |
 | LINZ and Google 3D tiles | The same, plus your own key, only if you add one |
 | Open-Meteo | The place you are flying, when the sky is set to Live |
 | OpenStreetMap search (Nominatim) | What you type when searching for a place |

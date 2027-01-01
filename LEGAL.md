@@ -13,6 +13,17 @@ A plain record of what Skybound uses and on what terms. It is not legal advice. 
 | France | [IGN](https://cartes.gouv.fr/cgu) | Licence Ouverte 2.0 (Etalab), IGN-F |
 | Spain | [PNOA](https://www.ign.es/) | CC BY 4.0, scne.es |
 | Japan | [GSI tiles](https://maps.gsi.go.jp/development/ichiran.html) (国土地理院) | Use with source; shown processed by the game |
+| Luxembourg | [ACT, geoportail.lu](https://www.geoportail.lu/) | Open data, CC0 or CC BY depending on the layer, as the service states |
+| Slovenia | [Geodetska uprava RS](https://podatki.gov.si/dataset/ortofoto) | CC BY 4.0 |
+| Czechia | [ČÚZK](https://geoportal.cuzk.gov.cz/) | Open data, CC BY 4.0, © ČÚZK |
+| Estonia | [Land and Spatial Development Board](https://geoportaal.maaruum.ee/opendata-licence) | Its open data licence: credit with the date |
+| Bavaria | [Bayerische Vermessungsverwaltung](https://geodaten.bayern.de/) | CC BY 4.0 |
+| Lower Saxony | [LGLN](https://opendata.lgln.niedersachsen.de/) | CC BY 4.0, with the year fetched |
+| Brandenburg and Berlin | GeoBasis-DE/LGB, Geoportal Berlin | [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) |
+| Thuringia | GDI-Th | CC BY 4.0 |
+| Hesse | HVBG | Open geodata, any use without conditions, as the service states |
+| Rhineland-Palatinate | [LVermGeoRP](https://www.lvermgeo.rlp.de) | [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), with the year fetched |
+| Baden-Württemberg | LGL-BW | [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), with the year fetched |
 | Everywhere else | [EOxCloudless](https://cloudless.eox.at) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2025) | CC BY-NC-SA 4.0: non-commercial only |
 | Optional: Tasmania | State of Tasmania | CC BY-NC-ND; not altered |
 | Optional: New Zealand | [LINZ Basemaps](https://basemaps.linz.govt.nz/), with your own key | CC BY 4.0 |
@@ -20,7 +31,7 @@ A plain record of what Skybound uses and on what terms. It is not legal advice. 
 | Optional, with your own key | [Esri](https://location.arcgis.com/) World Imagery, [MapTiler](https://www.maptiler.com/terms/), [Mapbox](https://www.mapbox.com/legal/tos), [Azure Maps](https://azure.microsoft.com/products/azure-maps) | Your own agreement with that service, including any charges. Not altered, and no copies kept. Mapbox requires a paid licence for apps that involve vehicles, aircraft included |
 | Optional | A tile address you type in | You are responsible for its terms; no copies are kept |
 
-The game sharpens the pictures and adds fine texture as it draws them, so what you see is a modified version and the added detail is not real. Screenshots that show Sentinel-2 ground are shared under CC BY-NC-SA 4.0.
+The game sharpens the pictures and adds fine texture as it draws them, so what you see is a modified version and the added detail is not real. Where a picture is coarse, that includes invented tree crowns, bushes, field patterns and roofs. Screenshots that show Sentinel-2 ground are shared under CC BY-NC-SA 4.0.
 
 ## Other data
 
