@@ -11,8 +11,22 @@
 <nav><a class="home" href="./">Skybound</a><a href="gallery.html">Gallery</a><a href="features.html">Features</a><a href="controls.html">Controls</a><a href="install.html">Install</a><a href="about.html">About</a><a href="readme.html" aria-current=page>Manual</a><a href="security.html">Security</a><a href="https://github.com/TechLegend24/Skybound">GitHub</a></nav>
 <main class="wrap"><article class="doc">
 <div class="markdown-heading"><h1 class="heading-element">Skybound</h1><a id="user-content-skybound" class="anchor" aria-label="Permalink: Skybound" href="#skybound"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
-<p>Fly over real satellite imagery and 3D terrain. Skybound is free, and needs an internet connection for its maps.</p>
-<p>Skybound is for the Mac: macOS 14 or later, tested on Apple silicon.</p>
+<p>Fly over real satellite imagery and 3D terrain. Skybound is a free flight game for the Mac, written in Swift and Metal. Take off from a real airport, cross a city or a mountain range, and try to put it down gently somewhere else.</p>
+<ul>
+<li>
+<strong>The whole Earth:</strong> 3D terrain everywhere, with buildings, trees, water and runways from OpenStreetMap. Aerial photography in the USA, Switzerland, Austria, the Netherlands, France, Spain and Japan, and satellite imagery elsewhere.</li>
+<li>
+<strong>Aircraft:</strong> 17 real ones, from the Cessna 172 and Spitfire to the A380 and SR-71, and five made-up ones, including one that ignores physics.</li>
+<li>
+<strong>Things to do:</strong> a tutorial, 19 missions, landing challenges and a route planner between any two places.</li>
+<li>
+<strong>A living sky:</strong> day and night, live weather, rain, snow and storms.</li>
+<li>
+<strong>Your flying:</strong> cockpit view, autopilot, replays, photo mode, a logbook and saved flights.</li>
+<li>
+<strong>Together:</strong> multiplayer with others on the same Wi-Fi, and controller support.</li>
+</ul>
+<p>It needs macOS 14 or later (tested on Apple silicon) and an internet connection for its maps.</p>
 <p><a href="#install-on-mac">Install on Mac</a> · <a href="#security-and-privacy">Security and privacy</a> · <a href="#who-made-it">Who made it</a></p>
 <p><strong>Coded by AI, flown by a human.</strong> The code was written by Claude, Anthropic's AI model, with TechLegend24 directing and play-testing.</p>
 <p><a target="_blank" rel="noopener noreferrer" href="docs/screenshots/sydney.jpg"><img src="docs/screenshots/sydney.jpg" alt="Sydney at sunset from an airliner" style="max-width: 100%;"></a></p>
@@ -38,7 +52,7 @@
 </tr>
 </tbody>
 </table>
-<p>Screenshots from the Mac version on Best picture. Imagery: U.S. Geological Survey; © swisstopo; basemap.at; PDOK / Beeldmateriaal Nederland; IGN-F; PNOA CC BY 4.0 scne.es; GSI Japan (processed); <a href="https://cloudless.eox.at" rel="nofollow">EOxCloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0. Buildings, water and trees: OpenStreetMap contributors and OpenFreeMap.</p>
+<p>Screenshots from the Mac version on Best picture. Imagery: U.S. Geological Survey; © swisstopo; Data source: <a href="https://basemap.at/en/" rel="nofollow">basemap.at</a>; PDOK / Beeldmateriaal Nederland; IGN-F; PNOA CC BY 4.0 scne.es; GSI Japan (processed); <a href="https://cloudless.eox.at" rel="nofollow">EOxCloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0. Buildings, water and trees: OpenStreetMap contributors and OpenFreeMap.</p>
 <div class="markdown-heading"><h2 class="heading-element">Install on Mac</h2><a id="user-content-install-on-mac" class="anchor" aria-label="Permalink: Install on Mac" href="#install-on-mac"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <p>No administrator password is needed. Open Terminal and paste:</p>
 <div class="highlight highlight-source-shell"><pre>curl -fsSL https://github.com/TechLegend24/Skybound/releases/latest/download/install.sh <span class="pl-k">|</span> bash</pre></div>
@@ -88,7 +102,7 @@
 </tr>
 <tr>
 <td>E</td>
-<td>Turbo (Mac Metal version)</td>
+<td>Turbo</td>
 </tr>
 <tr>
 <td>Space</td>
@@ -148,7 +162,7 @@
 <p><strong>Logbook:</strong> every flight of half a minute or more, with hours, distance, airports, landing scores and the routes drawn on a globe. "Logbook" is in the menu, and it stays on your Mac.</p>
 </li>
 <li>
-<p><strong>Style badges:</strong> the logbook shows how you fly, with badges such as Night owl, High flyer, Treetop, Hands on, Long hauler, Aerobat and Butter. Flights written down before version 1.6 count only towards distance, airports and landings.</p>
+<p><strong>Style badges:</strong> the logbook shows how you fly, with badges such as Night owl, High flyer, Treetop, Hands on, Long hauler, Aerobat and Butter.</p>
 </li>
 <li>
 <p><strong>Fast forward:</strong> with the autopilot on, X (D-pad up) steps through 4, 16 and 256 times. Above 4 times you need to be 1,200 m above the ground, and above 16 times 9,000 m. In free flight it must be holding a course, unless there is no airport to fly to.</p>
@@ -387,7 +401,7 @@
 <ul>
 <li>Photographed skies are from Poly Haven (polyhaven.com), CC0, free for any use. <code>native/Tools/skies.swift</code> packs them.</li>
 <li>Ground pictures: national aerial photography from the U.S. Geological Survey (public domain), swisstopo, basemap.at, PDOK (Netherlands), IGN (France), PNOA (Spain) and GSI (Japan), each shown with its credit, and Sentinel-2 cloudless by EOX everywhere else (CC BY-NC-SA, non-commercial only; detail down to about 10 m). Their terms apply, so check them before distributing or selling anything made with them.</li>
-<li>The game sharpens the pictures and adds fine ground texture as it draws them. Options can turn that off, switch to Sentinel-2 everywhere, or use your own tile address (you are responsible for its terms). Tasmania's state pictures (CC BY-NC-ND, not altered) can be chosen too, and New Zealand LINZ (CC BY) with a free key.</li>
+<li>The game sharpens the pictures and adds fine ground texture as it draws them. Options can turn that off, switch to Sentinel-2 everywhere, use your own tile address, or use Esri, MapTiler, Mapbox or Azure Maps with your own key (you are responsible for their terms and charges; keys stay on your Mac). Tasmania's state pictures (CC BY-NC-ND, not altered) can be chosen too, and New Zealand LINZ (CC BY) with a free key.</li>
 <li>Offline areas follow the rules of the map services: OpenFreeMap allows up to 3,000 squares and 50 MB for each area, four at a time. Do not raise these limits in <code>native/Sources/Offline.swift</code>. Sentinel-2 cloudless is for non-commercial use only.</li>
 <li>Place search uses OpenStreetMap's Nominatim. The globe is CesiumJS (Apache 2.0). Runway positions are from OurAirports.</li>
 <li>With your own Google Maps API key (Map Tiles API enabled), Options can switch to Google's photorealistic 3D cities. Google may charge for use.</li>
@@ -395,7 +409,7 @@
 </article></main>
 <footer class="wrap">
   <p class="ai"><strong>Made with AI.</strong> The code, artwork, airline designs and text were largely produced by Claude, an AI model, under a person’s direction. It can contain mistakes. It is a game, not a training aid: do not use it for real flying or navigation.</p>
-  <p>Screenshots from the game. Imagery: U.S. Geological Survey; © swisstopo; basemap.at; PDOK / Beeldmateriaal Nederland; IGN-F; PNOA CC BY 4.0 scne.es; GSI Japan (processed); <a href="https://cloudless.eox.at">EOxCloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0. Buildings, water and trees: OpenStreetMap contributors and OpenFreeMap.</p>
+  <p>Screenshots from the game. Imagery: U.S. Geological Survey; © swisstopo; Data source: <a href="https://basemap.at/en/">basemap.at</a>; PDOK / Beeldmateriaal Nederland; IGN-F; PNOA CC BY 4.0 scne.es; GSI Japan (processed); <a href="https://cloudless.eox.at">EOxCloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0. Buildings, water and trees: OpenStreetMap contributors and OpenFreeMap.</p>
   <p>This page uses no cookies or analytics. Skybound is not affiliated with any aircraft maker, airline or map provider.</p>
   <p><a href="readme.html">Manual</a> · <a href="security.html">Security and privacy</a> · <a href="licences.html">Licences</a></p>
 </footer>

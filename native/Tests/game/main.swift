@@ -258,6 +258,10 @@ do {
         let h = Friends(); var t: [String] = []; h.news = { if case .struck(let n, let p) = $0 { t.append("*" + n); if length(p - at) > 300 { t.append("far") } } else if case .crashed(let n) = $0 { t.append("x" + n) } }
         h.hear(word(1, 0, at, v), 100); var w = word(2, 0.05, at, v, state: "down"); w.hit = String(h.me.prefix(8)); h.hear(w, 100.05); check("both sides learn of a collision", t == ["*Sam"], t)
         h.hear(word(3, 0.5, at, v), 100.5); w.n = 4; w.t += 1; w.hit = "someone1"; h.hear(w, 101); check("others hear only of the crash", t == ["*Sam", "xSam"], t)
+do { // every letter of the on-screen writing is there, however sharp the screen
+    let metal = MTLCreateSystemDefaultDevice()!, hud = Hud(device: metal, globe: Globe(device: metal))
+    for s: Float in [1, 1.5, 2, 3] { let n = hud.lacking(s); check("no letters missing at \(s)x", n == 0, n) }
+}
         w = Word(); w.id = "abcdef12"; w.state = "fly"; w.solid = true; w.p = [at.x, at.y, at.z]; w.m = [0, 0, 0]; let up = normalize(at), side = normalize(cross(up, D3(0, 0, 1))); w.f = [side.x, side.y, side.z]; w.u = [up.x, up.y, up.z]; check("being solid is passed on", Word.read(w.packed())?.solid == true)
     }
     for x in [Double.nan, .infinity] { var w = Word(); w.id = "abcdef12"; w.n = 7; w.name = "Sam"; w.state = "fly"; w.p = [x, 0, 0]; let r = Word.read(w.packed()); check("a bad number does not silence a player", r?.id == w.id && r?.n == 7 && r?.state == "menu") }
@@ -298,6 +302,7 @@ do {
     check("every map comes from a server listed in LEGAL.md", asked.allSatisfy { a in ["nationalmap.gov", "geo.admin.ch", "wien.gv.at", "pdok.nl", "geopf.fr", "ign.es", "gsi.go.jp", "eox.at", "thelist.tas.gov.au", "linz.govt.nz"].contains { a.contains($0) } }, asked)
     check("every map falls back to Sentinel-2", Source.all.allSatisfy { $0.layers.last?.url == Source.sentinel.url && $0.credit.contains("EOxCloudless") })
     check("a map choice that no longer exists gives the default", Source.named("gone").id == "usgs")
+    check("maps with your own key are secure addresses with a place for the key, and need one", Source.services.allSatisfy { Source.usable($0.address) && $0.address.contains("{key}") && Source.named($0.id).layers.map(\.url) == [Source.sentinel.url] })
 }
 func square(_ lon: Double, _ lat: Double, _ z: Int) -> TileKey { let m = Earth.mercator(lon: lon, lat: lat), n = Double(1 << z); return TileKey(z: z, x: Int(m.u * n), y: Int(m.v * n)) }
 check("only Greenland uses its coarser heights", square(-40, 70, 13).sound.z == 10 && [(-19.0, 64.5), (-70.0, 68.0), (7.6, 46.0), (55.3, 25.2)].allSatisfy { square($0.0, $0.1, 13).sound.z == 13 })

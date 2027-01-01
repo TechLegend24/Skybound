@@ -1,8 +1,15 @@
 # Skybound
 
-Fly over real satellite imagery and 3D terrain. Skybound is free, and needs an internet connection for its maps.
+Fly over real satellite imagery and 3D terrain. Skybound is a free flight game for the Mac, written in Swift and Metal. Take off from a real airport, cross a city or a mountain range, and try to put it down gently somewhere else.
 
-Skybound is for the Mac: macOS 14 or later, tested on Apple silicon.
+- **The whole Earth:** 3D terrain everywhere, with buildings, trees, water and runways from OpenStreetMap. Aerial photography in the USA, Switzerland, Austria, the Netherlands, France, Spain and Japan, and satellite imagery elsewhere.
+- **Aircraft:** 17 real ones, from the Cessna 172 and Spitfire to the A380 and SR-71, and five made-up ones, including one that ignores physics.
+- **Things to do:** a tutorial, 19 missions, landing challenges and a route planner between any two places.
+- **A living sky:** day and night, live weather, rain, snow and storms.
+- **Your flying:** cockpit view, autopilot, replays, photo mode, a logbook and saved flights.
+- **Together:** multiplayer with others on the same Wi-Fi, and controller support.
+
+It needs macOS 14 or later (tested on Apple silicon) and an internet connection for its maps.
 
 [Install on Mac](#install-on-mac) · [Security and privacy](#security-and-privacy) · [Who made it](#who-made-it)
 
@@ -16,7 +23,7 @@ Skybound is for the Mac: macOS 14 or later, tested on Apple silicon.
 | ![Yosemite Valley](docs/screenshots/yosemite.jpg) | ![Rio de Janeiro](docs/screenshots/rio.jpg) |
 | ![Fighter jet cockpit over the Grand Canyon](docs/screenshots/cockpit.jpg) | |
 
-Screenshots from the Mac version on Best picture. Imagery: U.S. Geological Survey; © swisstopo; basemap.at; PDOK / Beeldmateriaal Nederland; IGN-F; PNOA CC BY 4.0 scne.es; GSI Japan (processed); [EOxCloudless](https://cloudless.eox.at) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0. Buildings, water and trees: OpenStreetMap contributors and OpenFreeMap.
+Screenshots from the Mac version on Best picture. Imagery: U.S. Geological Survey; © swisstopo; Data source: [basemap.at](https://basemap.at/en/); PDOK / Beeldmateriaal Nederland; IGN-F; PNOA CC BY 4.0 scne.es; GSI Japan (processed); [EOxCloudless](https://cloudless.eox.at) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0. Buildings, water and trees: OpenStreetMap contributors and OpenFreeMap.
 
 ## Install on Mac
 
@@ -56,7 +63,7 @@ No accounts, ads or analytics. No administrator or root password. The full detai
 | ← → | Roll |
 | A D | Rudder, or steering on the ground |
 | W S | Throttle |
-| E | Turbo (Mac Metal version) |
+| E | Turbo |
 | Space | Wheel brakes, or airbrake in the air |
 | G, F, V | Gear, flaps down, flaps up |
 | C | Camera: cockpit, wing, far, fly-by, chase. Flights start in the cockpit |
@@ -82,7 +89,7 @@ The Mac version in `native/` is written in Swift and Metal, with no web view. It
 - **Replay:** "Replay" in the pause panel, or after a landing or a crash, shows the last three minutes again from the chase, cockpit, wing, far, fly-by or tower camera, at a quarter to four times speed. Other traffic is not recorded.
 - **Photo mode:** "Photo" stops the flight and frees the camera. Drag to move round, zoom, and save the picture to the Skybound folder in Pictures.
 - **Logbook:** every flight of half a minute or more, with hours, distance, airports, landing scores and the routes drawn on a globe. "Logbook" is in the menu, and it stays on your Mac.
-- **Style badges:** the logbook shows how you fly, with badges such as Night owl, High flyer, Treetop, Hands on, Long hauler, Aerobat and Butter. Flights written down before version 1.6 count only towards distance, airports and landings.
+- **Style badges:** the logbook shows how you fly, with badges such as Night owl, High flyer, Treetop, Hands on, Long hauler, Aerobat and Butter.
 - **Fast forward:** with the autopilot on, X (D-pad up) steps through 4, 16 and 256 times. Above 4 times you need to be 1,200 m above the ground, and above 16 times 9,000 m. In free flight it must be holding a course, unless there is no airport to fly to.
 - **Flying on:** leaving the app does not pause the flight. A controller still flies it, and Esc still pauses.
 - **Save and resume:** "Save and quit" in the pause panel keeps a free flight or a planned route, and "Carry on" in the menu takes it up again. Quitting the app part way through saves it too. There is room for one: "Replace saved flight and quit" writes over it, and quitting the app never writes over a flight you saved with the button. A logbook or saved flight the game cannot read is renamed and kept.
@@ -206,7 +213,7 @@ See [LEGAL.md](LEGAL.md) for every source and its terms.
 
 - Photographed skies are from Poly Haven (polyhaven.com), CC0, free for any use. `native/Tools/skies.swift` packs them.
 - Ground pictures: national aerial photography from the U.S. Geological Survey (public domain), swisstopo, basemap.at, PDOK (Netherlands), IGN (France), PNOA (Spain) and GSI (Japan), each shown with its credit, and Sentinel-2 cloudless by EOX everywhere else (CC BY-NC-SA, non-commercial only; detail down to about 10 m). Their terms apply, so check them before distributing or selling anything made with them.
-- The game sharpens the pictures and adds fine ground texture as it draws them. Options can turn that off, switch to Sentinel-2 everywhere, or use your own tile address (you are responsible for its terms). Tasmania's state pictures (CC BY-NC-ND, not altered) can be chosen too, and New Zealand LINZ (CC BY) with a free key.
+- The game sharpens the pictures and adds fine ground texture as it draws them. Options can turn that off, switch to Sentinel-2 everywhere, use your own tile address, or use Esri, MapTiler, Mapbox or Azure Maps with your own key (you are responsible for their terms and charges; keys stay on your Mac). Tasmania's state pictures (CC BY-NC-ND, not altered) can be chosen too, and New Zealand LINZ (CC BY) with a free key.
 - Offline areas follow the rules of the map services: OpenFreeMap allows up to 3,000 squares and 50 MB for each area, four at a time. Do not raise these limits in `native/Sources/Offline.swift`. Sentinel-2 cloudless is for non-commercial use only.
 - Place search uses OpenStreetMap's Nominatim. The globe is CesiumJS (Apache 2.0). Runway positions are from OurAirports.
 - With your own Google Maps API key (Map Tiles API enabled), Options can switch to Google's photorealistic 3D cities. Google may charge for use.

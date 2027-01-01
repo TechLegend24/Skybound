@@ -51,7 +51,7 @@ struct Graphics: Codable, Equatable {
 }
 struct Options: Codable, Equatable {
     var gfx = Graphics()
-    var assist = true, invert = false, clouds = true, sound = true, stats = true, quality = "mid", units = "aviation", imagery = "usgs", linz = "", custom = "", refine = true, buildings = true, trees = true, finder = true, google = "", googleOn = true, fuel = true, traffic = true, voice = true, sights = true, rumble = false, real = true, lightning = true, multi = false, callsign = "", friendAt = "", sunRate = 1.0, dial = 0.4
+    var assist = true, invert = false, clouds = true, sound = true, stats = true, quality = "mid", units = "aviation", imagery = "usgs", linz = "", custom = "", keys = [String: String](), refine = true, buildings = true, trees = true, finder = true, google = "", googleOn = true, fuel = true, traffic = true, voice = true, sights = true, rumble = false, real = true, lightning = true, multi = false, callsign = "", friendAt = "", sunRate = 1.0, dial = 0.4
     /// The slider between frame rate and picture. Fine controls changed by hand leave it where it was.
     var slider: Double { get { Graphics.presets.first { $0.id == quality }?.at ?? dial } set { let p = (newValue * 20).rounded() / 20; dial = p; gfx = gfx.dialled(p); quality = gfx.name } }
     var sliderName: String { Graphics.presets.first { $0.id == quality }?.name ?? (gfx == gfx.dialled(dial) ? "\(Int((dial * 100).rounded()))%" : "Custom") }
@@ -245,7 +245,7 @@ final class Game: ObservableObject {
 
     func apply() {
         Pad.shakes = opts.rumble && !testing; sound.on = opts.sound; voice.on = opts.sound && opts.voice && !testing; if !opts.traffic { traffic.clear() }
-        globe.source = Source.named(opts.imagery); globe.linzKey = opts.linz; globe.custom = opts.custom; globe.refine = opts.refine && opts.imagery != "anz" // Tasmania's pictures may not be altered
+        globe.source = Source.named(opts.imagery); globe.linzKey = opts.linz; globe.custom = opts.custom; globe.keys = opts.keys; globe.refine = opts.refine && opts.imagery != "anz" && Source.service(opts.imagery) == nil // Tasmania's pictures may not be altered
         let g = opts.gfx; sharp = g.ground; renderer.tune(g); globe.around = g.light > 1 && g.shadows > 0
         city.on = opts.buildings; city.trees = opts.trees; city.treeRange = g.treeRange * 1000; city.range = g.cityRange * 1000; city.smallest = g.cityDetail; city.photoLimit = g.ground > 1.5 ? 2 : 3
         photo.key = opts.google.trimmingCharacters(in: .whitespacesAndNewlines); photo.on = opts.googleOn; photo.detail = g.ground > 1.5 ? 24 : g.ground > 1.05 ? 16 : 11

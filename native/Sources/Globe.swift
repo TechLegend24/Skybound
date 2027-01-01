@@ -79,12 +79,21 @@ struct Source {
     /// National aerial photographs whose terms allow them to be shown with credit and no account. Smallest countries first, as the boxes overlap.
     static let national: [Layer] = [
         Layer(url: "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg", max: 19, box: (5.9, 45.8, 10.5, 47.85), min: 12, credit: "© swisstopo", patchy: true, fresh: true),
-        Layer(url: "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/{z}/{y}/{x}.jpeg", max: 19, box: (9.5, 46.35, 17.2, 49.05), min: 12, credit: "basemap.at (CC BY 4.0)", patchy: true),
+        Layer(url: "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/{z}/{y}/{x}.jpeg", max: 19, box: (9.5, 46.35, 17.2, 49.05), min: 12, credit: "Data source: basemap.at (CC BY 4.0)", patchy: true),
         Layer(url: "https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_ortho25/EPSG:3857/{z}/{x}/{y}.jpeg", max: 19, box: (3.3, 50.75, 7.25, 53.6), min: 12, credit: "PDOK / Beeldmateriaal Nederland (CC BY 4.0)", patchy: true),
         Layer(url: "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}", max: 19, box: (-5.2, 41.3, 9.6, 51.15), min: 12, credit: "IGN-F, France (Licence Ouverte 2.0)", patchy: true),
         Layer(url: "https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&layer=OI.OrthoimageCoverage&style=default&format=image/jpeg&tilematrixset=GoogleMapsCompatible&tilematrix={z}&tilerow={y}&tilecol={x}", max: 19, box: (-9.4, 35.9, 4.4, 43.85), min: 12, credit: "PNOA, CC BY 4.0 scne.es", patchy: true),
         Layer(url: "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg", max: 18, box: (129, 30, 146, 45.6), min: 14, credit: "GSI Japan (地理院タイル, processed)", patchy: true),
     ]
+    /// Services used with the player's own key. Their terms are between the player and them: nothing is kept on disk and the pictures are not altered.
+    struct Service { let id, name, address, credit, from: String }
+    static let services = [
+        Service(id: "esrikey", name: "Esri World Imagery (your key)", address: "https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token={key}", credit: "Powered by Esri. Sources: Esri, Vantor, Earthstar Geographics and the GIS User Community", from: "location.arcgis.com"),
+        Service(id: "maptiler", name: "MapTiler Satellite (your key)", address: "https://api.maptiler.com/tiles/satellite-v2/{z}/{x}/{y}.jpg?key={key}", credit: "© MapTiler © OpenStreetMap contributors", from: "cloud.maptiler.com"),
+        Service(id: "mapbox", name: "Mapbox Satellite (your key)", address: "https://api.mapbox.com/v4/mapbox.satellite/{z}/{x}/{y}.jpg90?access_token={key}", credit: "© Mapbox © Maxar", from: "mapbox.com. Flying needs its paid licence"),
+        Service(id: "azure", name: "Azure Maps imagery (your key)", address: "https://atlas.microsoft.com/map/tile?api-version=2024-04-01&tilesetId=microsoft.imagery&zoom={z}&x={x}&y={y}&tileSize=256&subscription-key={key}", credit: "© Microsoft and its imagery suppliers", from: "portal.azure.com"),
+    ]
+    static func service(_ id: String) -> Service? { services.first { $0.id == id } }
     /// A tile address typed in Options. Only a secure one with the three places to fill in.
     static func usable(_ address: String) -> Bool { address.hasPrefix("https://") && ["{z}", "{x}", "{y}"].allSatisfy(address.contains) }
     /// One picture of a stretch of ground, in Web Mercator metres: the Geological Survey's in the USA, Sentinel-2 elsewhere.
@@ -105,7 +114,7 @@ struct Source {
             Layer(url: tiled("https://services.thelist.tas.gov.au/arcgis/rest/services/Basemaps/Orthophoto/MapServer"), max: 18, box: (143.7, -43.8, 148.6, -39.4), min: 15),
             Layer(url: "https://basemaps.linz.govt.nz/v1/tiles/aerial/WebMercatorQuad/{z}/{x}/{y}.webp?api={key}", max: 19, box: (166, -47.5, 179, -34), needsKey: true, min: 15),
             sentinel]),
-    ]
+    ] + services.map { Source(id: $0.id, name: $0.name, credit: $0.credit + "; " + eoxCredit, layers: [sentinel]) }
     static func named(_ id: String) -> Source { all.first { $0.id == id } ?? all[0] }
     /// What to print on screen: the makers of the maps that cover the ground here and a little around, and of the world map.
     func credit(_ lon: Double, _ lat: Double) -> String {
@@ -145,6 +154,13 @@ final class Globe: @unchecked Sendable { // changed only on the main thread
     var source = Source.all[0] { didSet { if source.id != oldValue.id { reset() } } }
     var linzKey = "" { didSet { if linzKey != oldValue && source.id == "anz" { reset() } } }
     var custom = "" { didSet { if custom != oldValue && source.id == "custom" { reset() } } }
+    var keys: [String: String] = [:] { didSet { if keys != oldValue && Source.service(source.id) != nil { reset() } } }
+    /// The player's own map, asked before any other: the typed address, or a service with its key filled in.
+    private var ownAddress: String? {
+        if source.id == "custom" { return Source.usable(custom) ? custom : nil }
+        guard let s = Source.service(source.id), let key = keys[s.id]?.trimmingCharacters(in: .whitespacesAndNewlines), !key.isEmpty, let safe = key.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-._~"))) else { return nil }
+        return s.address.replacingOccurrences(of: "{key}", with: safe)
+    }
     private let unkept = URLSession(configuration: .ephemeral) // for your own address: whether copies may be kept is not known, so none are
     private var grain: [TileKey: Float] = [:] // metres of ground behind the smallest thing a picture really shows, where that is coarse
     var detail = 1.15 // screen pixels per picture pixel before a sharper tile is used
@@ -349,8 +365,8 @@ final class Globe: @unchecked Sendable { // changed only on the main thread
     private func online(_ key: TileKey, _ done: @escaping (MTLTexture?, Bool) -> Void) {
         let c = key.centre
         var urls: [String] = []
-        let own = source.id == "custom" && Source.usable(custom)
-        if own { urls.append(custom) }
+        let mine = ownAddress, own = mine != nil
+        if let mine { urls.append(mine) }
         var patchy = Set<String>(), fresh = Set<String>()
         for l in source.layers where key.z <= l.max && (!l.needsKey || !linzKey.isEmpty) {
             if let b = l.box, c.lon < b.w || c.lon > b.e || c.lat < b.s || c.lat > b.n { continue }

@@ -107,18 +107,25 @@ final class Hud {
         text(str, x, at, Int(size), .center, F4(c.x, c.y, c.z, c.w * a)); return a
     }
 
+    /// How many letters are missing at any size on a screen of this sharpness, for the tests.
+    func lacking(_ s: Float) -> Int { build(s); return fonts.values.reduce(0) { $0 + 103 - $1.glyphs.count } + (10 - fonts.count) * 103 }
     /// Draws every letter once at each size used, sharp for this screen.
     private func build(_ s: Float) {
         scale = s; fonts = [:]
-        let W = 2048, H = 1536, chars = (32...126).map { Character(UnicodeScalar($0)!) } + ["°", "−", "·", "©", "←", "↑", "→", "↓"]
+        let W = 2048, sizes = [11, 12, 13, 14, 15, 17, 18, 19, 24, 30], chars = (32...126).map { Character(UnicodeScalar($0)!) } + ["°", "−", "·", "©", "←", "↑", "→", "↓"]
+        func face(_ size: Int) -> (font: NSFont, adv: Float, pad: Float, cw: Int, ch: Int) {
+            let font = NSFont.monospacedSystemFont(ofSize: CGFloat(Float(size) * s), weight: size == 11 ? .regular : size >= 17 ? .bold : .semibold)
+            let adv = Float(("0" as NSString).size(withAttributes: [.font: font]).width), pad = (3 * s).rounded(.up)
+            return (font, adv, pad, Int(adv + pad * 2) + 1, Int(Float(font.ascender - font.descender) + pad * 2) + 1)
+        }
+        // As tall as all the letters need. A sharper screen needs far more, and letters that do not fit would be left out of words.
+        let H = sizes.reduce(0) { sum, size in let f = face(size), across = W / f.cw; return sum + (chars.count * 2 + across - 1) / across * f.ch }
         guard let c = CGContext(data: nil, width: W, height: H, bitsPerComponent: 8, bytesPerRow: W, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return }
         c.setFillColor(gray: 0, alpha: 1); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
         c.setAllowsFontSmoothing(false)
         var x = 0, y = 0
-        for size in [11, 12, 13, 14, 15, 17, 18, 19, 24, 30] {
-            let font = NSFont.monospacedSystemFont(ofSize: CGFloat(Float(size) * s), weight: size == 11 ? .regular : size >= 17 ? .bold : .semibold)
-            let adv = Float(("0" as NSString).size(withAttributes: [.font: font]).width), pad = (3 * s).rounded(.up)
-            let cw = Int(adv + pad * 2) + 1, ch = Int(Float(font.ascender - font.descender) + pad * 2) + 1
+        for size in sizes {
+            let (font, adv, pad, cw, ch) = face(size)
             var f = Font(advance: adv / s, pad: pad / s)
             for k in chars {
                 var uv: [F4] = []

@@ -8,7 +8,7 @@ A plain record of what Skybound uses and on what terms. It is not legal advice. 
 |---|---|---|
 | USA | [U.S. Geological Survey](https://www.usgs.gov/) National Map | Public domain; credit requested |
 | Switzerland | [swisstopo](https://www.swisstopo.admin.ch/en/terms-and-conditions) SWISSIMAGE | Free use with source: © swisstopo |
-| Austria | [basemap.at](https://basemap.at/en/) | CC BY 4.0 |
+| Austria | [basemap.at](https://basemap.at/en/) | CC BY 4.0. Data source: basemap.at |
 | Netherlands | [PDOK](https://www.pdok.nl/copyright) / Beeldmateriaal Nederland | CC BY 4.0 |
 | France | [IGN](https://cartes.gouv.fr/cgu) | Licence Ouverte 2.0 (Etalab), IGN-F |
 | Spain | [PNOA](https://www.ign.es/) | CC BY 4.0, scne.es |
@@ -17,6 +17,7 @@ A plain record of what Skybound uses and on what terms. It is not legal advice. 
 | Optional: Tasmania | State of Tasmania | CC BY-NC-ND; not altered |
 | Optional: New Zealand | [LINZ Basemaps](https://basemaps.linz.govt.nz/), with your own key | CC BY 4.0 |
 | Optional | Google Photorealistic 3D Tiles, with your own key | Google's terms; never saved to disk |
+| Optional, with your own key | [Esri](https://location.arcgis.com/) World Imagery, [MapTiler](https://www.maptiler.com/terms/), [Mapbox](https://www.mapbox.com/legal/tos), [Azure Maps](https://azure.microsoft.com/products/azure-maps) | Your own agreement with that service, including any charges. Not altered, and no copies kept. Mapbox requires a paid licence for apps that involve vehicles, aircraft included |
 | Optional | A tile address you type in | You are responsible for its terms; no copies are kept |
 
 The game sharpens the pictures and adds fine texture as it draws them, so what you see is a modified version and the added detail is not real. Screenshots that show Sentinel-2 ground are shared under CC BY-NC-SA 4.0.
