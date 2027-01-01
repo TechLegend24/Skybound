@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<PropertyList>
+<path>tester.ac</path>
+<model><name>PilotModel</name><path>Aircraft/original-name/Models/pilot.ac</path><offsets><x-m>3.1</x-m><z-m>1.7</z-m><heading-deg>90</heading-deg></offsets></model>
+<model><path>Aircraft/Instruments-3d/not-here.xml</path></model>
+<animation><type>rotate</type><object-name>LeftAileron</object-name><property>surface-positions/left-aileron-pos-norm</property><factor>20</factor><center><x-m>3.5</x-m><y-m>-3.7</y-m><z-m>1.26</z-m></center><axis><x>0</x><y>1</y><z>0</z></axis></animation>
+<animation><type>rotate</type><object-name>RightAileron</object-name><property>surface-positions/right-aileron-pos-norm</property><factor>20</factor><axis><x1-m>3.5</x1-m><y1-m>2.5</y1-m><z1-m>1.26</z1-m><x2-m>3.5</x2-m><y2-m>4.9</y2-m><z2-m>1.26</z2-m></axis></animation>
+<animation><type>rotate</type><object-name>Elevator</object-name><property>/surface-positions/elevator-pos-norm</property><factor>25</factor><center><x-m>7.8</x-m><z-m>1.48</z-m></center><axis><y>1</y></axis></animation>
+<animation><name>Legs</name><object-name>LegL</object-name><object-name>LegR</object-name></animation>
+<animation><type>rotate</type><object-name>Legs</object-name><property>gear/gear[1]/position-norm</property><interpolation><entry><ind>0</ind><dep>90</dep></entry><entry><ind>1</ind><dep>0</dep></entry></interpolation><axis><object-name>LegHinge</object-name></axis></animation>
+<animation><type>select</type><object-name>Legs</object-name><condition><greater-than><property>gear/gear[1]/position-norm</property><value>0.1</value></greater-than></condition></animation>
+<animation><type>spin</type><object-name>Blade</object-name><property>engines/engine/rpm</property><factor>1</factor><center><z-m>1.4</z-m></center><axis><x>1</x></axis></animation>
+<animation><type>select</type><object-name>Blade</object-name><condition><less-than><property>engines/engine/rpm</property><value>900</value></less-than></condition></animation>
+<animation><type>select</type><object-name>Disc</object-name><condition><not><less-than><property>engines/engine/rpm</property><value>900</value></less-than></not></condition></animation>
+<animation><type>range</type><object-name>FarAway</object-name><min-m>500</min-m><max-m>9000</max-m></animation>
+<animation><type>select</type><object-name>Hidden</object-name><condition><property>sim/tester/extra</property></condition></animation>
+</PropertyList>

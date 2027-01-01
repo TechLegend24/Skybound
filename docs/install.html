@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install · Skybound</title>
+<meta name="description" content="How to install Skybound on a Mac.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><a class="home" href="./">Skybound</a><a href="gallery.html">Gallery</a><a href="features.html">Features</a><a href="controls.html">Controls</a><a href="install.html" aria-current=page>Install</a><a href="about.html">About</a><a href="readme.html">Manual</a><a href="security.html">Security</a><a href="https://github.com/TechLegend24/Skybound">GitHub</a></nav>
+<main class="wrap">
+  <aside class="esri" role="note"><strong>Esri imagery had to be removed.</strong> Skybound no longer uses Esri World Imagery. It had to be removed because of Esri’s terms of use, and earlier versions have been withdrawn. Version 1.6 uses U.S. Geological Survey pictures in the USA and Sentinel-2 elsewhere, so the ground is softer close up, mostly outside the USA.</aside>
+<div class="pagehead"><p class="eyebrow">Install</p><h1 class="page">Up in a minute.</h1><p class="sub">For macOS 14 or later, tested on Apple silicon. No administrator password.</p></div>
+    <div class="install"><code id="cmd">curl -fsSL https://github.com/TechLegend24/Skybound/releases/latest/download/install.sh | bash</code><button type="button" id="copy">Copy</button></div>
+    <div class="cards">
+      <div class="card"><h3>1. Open Terminal</h3><p>Press ⌘ and space, type Terminal, press Return.</p></div>
+      <div class="card"><h3>2. Paste and press Return</h3><p>It puts Skybound in the Applications folder inside your home folder, and opens it.</p></div>
+      <div class="card"><h3>3. Update</h3><p>Quit the game and run the same line again. Your settings stay.</p></div>
+    </div>
+    <section>
+      <h2>Or build it yourself</h2>
+      <p class="sub">Compile it in Xcode and you can read every line of what you run.</p>
+      <div class="cards">
+        <div class="card"><h3>1. Get Xcode</h3><p>Open the App Store, search for Xcode and click Get.</p></div>
+        <div class="card"><h3>2. Download the code</h3><p><a href="https://github.com/TechLegend24/Skybound/archive/refs/heads/main.zip">Download the ZIP</a> and double-click it. Or, in Terminal: <code>git clone https://github.com/TechLegend24/Skybound.git</code></p></div>
+        <div class="card"><h3>3. Open the project</h3><p>Open the folder, then <b>native</b>, and double-click <b>Skybound.xcodeproj</b>. Let Xcode install anything it asks for.</p></div>
+        <div class="card"><h3>4. Press Run</h3><p>Click the ▶ button at the top left. The first build takes a few minutes, then the game opens. No developer account needed.</p></div>
+      </div>
+    </section>
+    <section>
+      <h2>Before you install</h2>
+      <div class="cards">
+        <div class="card"><h3>Not signed by Apple</h3><p>The app runs with the same access as your user account. Only install it if you trust whoever published it.</p></div>
+        <div class="card"><h3>What it sends</h3><p>No accounts, ads or analytics. Map services see your IP address and which part of the world you are flying over.</p></div>
+        <div class="card"><h3>Read more</h3><p>The full details are in <a href="https://github.com/TechLegend24/Skybound/blob/main/SECURITY.md">SECURITY.md</a>.</p></div>
+      </div>
+    </section>
+</main>
+<footer class="wrap">
+  <p class="ai"><strong>Made with AI.</strong> The code, artwork, airline designs and text were largely produced by Claude, an AI model, under a person’s direction. It can contain mistakes. It is a game, not a training aid: do not use it for real flying or navigation.</p>
+  <p>Screenshots from the game. Imagery: U.S. Geological Survey (USA); <a href="https://cloudless.eox.at">EOxCloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0. Buildings, water and trees: OpenStreetMap contributors and OpenFreeMap.</p>
+  <p>This page uses no cookies or analytics. Skybound is not affiliated with any aircraft maker, airline or map provider.</p>
+  <p><a href="readme.html">Manual</a> · <a href="security.html">Security and privacy</a> · <a href="licences.html">Licences</a></p>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

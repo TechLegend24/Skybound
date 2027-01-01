@@ -1,0 +1,6 @@
+node_modules/
+web/lib/
+dist/
+.DS_Store
+backups/
+xcuserdata/

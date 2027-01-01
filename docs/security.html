@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security and privacy · Skybound</title>
+<meta name="description" content="What Skybound can access and what it sends.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><a class="home" href="./">Skybound</a><a href="gallery.html">Gallery</a><a href="features.html">Features</a><a href="controls.html">Controls</a><a href="install.html">Install</a><a href="about.html">About</a><a href="readme.html">Manual</a><a href="security.html" aria-current=page>Security</a><a href="https://github.com/TechLegend24/Skybound">GitHub</a></nav>
+<main class="wrap"><article class="doc">
+<div class="markdown-heading"><h1 class="heading-element">Security and privacy</h1><a id="user-content-security-and-privacy" class="anchor" aria-label="Permalink: Security and privacy" href="#security-and-privacy"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Skybound is a free hobby game. It has no accounts, ads, analytics or automatic updates.</p>
+<div class="markdown-heading"><h2 class="heading-element">Permissions</h2><a id="user-content-permissions" class="anchor" aria-label="Permalink: Permissions" href="#permissions"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><strong>No administrator password and no special permissions are needed to install or play.</strong> The installer puts the game in the <code>Applications</code> folder inside your home folder.</p>
+<p>macOS may ask for these:</p>
+<table>
+<thead>
+<tr>
+<th>Prompt</th>
+<th>When</th>
+<th>If you say no</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Find devices on your local network</td>
+<td>You turn on Wi-Fi multiplayer</td>
+<td>Multiplayer may not find other players. The rest works</td>
+</tr>
+<tr>
+<td>Accept incoming connections</td>
+<td>Your firewall is on and you use multiplayer</td>
+<td>Other players may not be able to reach you</td>
+</tr>
+</tbody>
+</table>
+<p>The game does not ask for the camera, microphone, location, contacts, screen recording or accessibility access. It reads a folder of your own only if you pick one to add a FlightGear aircraft.</p>
+<div class="markdown-heading"><h2 class="heading-element">Not signed by Apple</h2><a id="user-content-not-signed-by-apple" class="anchor" aria-label="Permalink: Not signed by Apple" href="#not-signed-by-apple"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>The app is not signed with an Apple developer account or notarized, so Apple has not checked it. Installing it with <code>curl</code> skips the warning that macOS shows for browser downloads. Only install it if you trust whoever published it.</p>
+<p>It is not sandboxed. Like most apps outside the App Store, it runs with the same access as your user account.</p>
+<p>Read the installer before running it:</p>
+<div class="highlight highlight-source-shell"><pre>curl -fsSL https://github.com/TechLegend24/Skybound/releases/latest/download/install.sh</pre></div>
+<p>It downloads <code>Skybound.zip</code>, checks that the app is not damaged, replaces the old copy and opens the game. The damage check does not prove who made the app.</p>
+<div class="markdown-heading"><h2 class="heading-element">What goes over the internet</h2><a id="user-content-what-goes-over-the-internet" class="anchor" aria-label="Permalink: What goes over the internet" href="#what-goes-over-the-internet"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>The game needs the internet for maps. Every service it contacts sees your IP address.</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>What it is sent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Map, height and building servers (USGS, EOX, OpenFreeMap, Amazon-hosted elevation tiles and Australian state map services)</td>
+<td>Which map squares you are flying over</td>
+</tr>
+<tr>
+<td>LINZ and Google 3D tiles</td>
+<td>The same, plus your own key, only if you add one</td>
+</tr>
+<tr>
+<td>Open-Meteo</td>
+<td>The place you are flying, when the sky is set to Live</td>
+</tr>
+<tr>
+<td>OpenStreetMap search (Nominatim)</td>
+<td>What you type when searching for a place</td>
+</tr>
+</tbody>
+</table>
+<p>The places are places in the game, not where you are.</p>
+<div class="markdown-heading"><h2 class="heading-element">Multiplayer</h2><a id="user-content-multiplayer" class="anchor" aria-label="Permalink: Multiplayer" href="#multiplayer"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Multiplayer is off until you turn it on.</p>
+<ul>
+<li>
+<strong>Same Wi-Fi:</strong> messages are <strong>not encrypted</strong>. Anyone on the network can see your pilot name, aircraft and flight, and could send false ones. Use it only on networks you trust.</li>
+<li>
+<strong>Over the internet (experimental, not yet proven between two homes):</strong> messages are encrypted with a key from your invite code. The code also holds your public IP address, so share it only with friends. Cloudflare, Google and Nextcloud are asked for that address. The game may ask your router to open a port, and asks it to close it when you stop.</li>
+</ul>
+<p>Your pilot name starts as "Pilot" and a number. Do not put personal details in it.</p>
+<div class="markdown-heading"><h2 class="heading-element">What is kept on your Mac</h2><a id="user-content-what-is-kept-on-your-mac" class="anchor" aria-label="Permalink: What is kept on your Mac" href="#what-is-kept-on-your-mac"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>~/Library/Preferences/local.skybound.metal.plist</code></td>
+<td>Settings, personal bests and any map keys you added, <strong>stored as plain text</strong>
+</td>
+</tr>
+<tr>
+<td>
+<code>~/Library/Caches/local.skybound.metal</code> and <code>~/Library/Caches/Skybound</code>
+</td>
+<td>Downloaded map data</td>
+</tr>
+<tr>
+<td><code>~/Library/Application Support/Skybound</code></td>
+<td>Areas you saved for offline flying, your logbook of flights (where and when you flew) and your saved flight</td>
+</tr>
+<tr>
+<td><code>~/Pictures/Skybound</code></td>
+<td>Photos you took in the game</td>
+</tr>
+<tr>
+<td><code>~/Library/Logs/Skybound.txt</code></td>
+<td>A short record of freezes and lost connections, never sent anywhere</td>
+</tr>
+</tbody>
+</table>
+<p>To remove the game, delete the app and these items.</p>
+<div class="markdown-heading"><h2 class="heading-element">Reporting a problem</h2><a id="user-content-reporting-a-problem" class="anchor" aria-label="Permalink: Reporting a problem" href="#reporting-a-problem"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Please report security problems privately: open this repository's <strong>Security</strong> tab and choose <strong>Report a vulnerability</strong>. Do not put details in a public issue.</p>
+<p>Only the latest release is fixed.</p>
+</article></main>
+<footer class="wrap">
+  <p class="ai"><strong>Made with AI.</strong> The code, artwork, airline designs and text were largely produced by Claude, an AI model, under a person’s direction. It can contain mistakes. It is a game, not a training aid: do not use it for real flying or navigation.</p>
+  <p>Screenshots from the game. Imagery: U.S. Geological Survey (USA); <a href="https://cloudless.eox.at">EOxCloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0. Buildings, water and trees: OpenStreetMap contributors and OpenFreeMap.</p>
+  <p>This page uses no cookies or analytics. Skybound is not affiliated with any aircraft maker, airline or map provider.</p>
+  <p><a href="readme.html">Manual</a> · <a href="security.html">Security and privacy</a> · <a href="licences.html">Licences</a></p>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

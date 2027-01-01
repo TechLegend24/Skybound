@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skybound: fly the real Earth on your Mac</title>
+<meta name="description" content="A free flight game for the Mac over real satellite imagery and 3D terrain.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><a class="home" href="./">Skybound</a><a href="gallery.html">Gallery</a><a href="features.html">Features</a><a href="controls.html">Controls</a><a href="install.html">Install</a><a href="about.html">About</a><a href="readme.html">Manual</a><a href="security.html">Security</a><a href="https://github.com/TechLegend24/Skybound">GitHub</a></nav>
+<header class="hero">
+  <div class="stick">
+    <div class="view" role="img" aria-label="An Airbus A380 over Sydney at sunset"></div>
+    <div class="tape" aria-hidden="true"><div id="tape"></div></div><i aria-hidden="true"></i>
+    <div class="wrap">
+      <h1>Skybound</h1>
+      <p class="lead">Fly the real Earth on your Mac. Real satellite imagery, 3D terrain, real runways, live weather.</p>
+    <div class="install">
+      <code id="cmd">curl -fsSL https://github.com/TechLegend24/Skybound/releases/latest/download/install.sh | bash</code>
+      <button type="button" id="copy">Copy</button>
+    </div>
+    <p class="small">Free. Paste it into Terminal. macOS 14 or later, no administrator password, needs an internet connection for its maps. The app is not signed by Apple, so <a href="https://github.com/TechLegend24/Skybound/blob/main/SECURITY.md">read what that means</a> first. Built largely by AI: <a href="about.html">how it was made</a>.</p>
+    </div>
+  </div>
+</header>
+<main>
+  <aside class="esri" role="note"><strong>Esri imagery had to be removed.</strong> Skybound no longer uses Esri World Imagery. It had to be removed because of Esri’s terms of use, and earlier versions have been withdrawn. Version 1.6 uses U.S. Geological Survey pictures in the USA and Sentinel-2 elsewhere, so the ground is softer close up, mostly outside the USA.</aside>
+  <p class="statement wrap" data-words>Take off from any runway on Earth. Fly over places you know. Land when you are ready.</p>
+
+  <section class="showcase">
+    <div class="stick">
+      <div class="frames">
+        <img class="on" src="screenshots/a380.jpg" alt="Airbus A380 in Skybound" width="1600" height="970">
+        <img src="screenshots/f15.jpg" alt="F-15 Eagle in Skybound" width="1600" height="970">
+        <img src="screenshots/p51.jpg" alt="P-51 Mustang in Skybound" width="1600" height="970">
+        <img src="screenshots/harbour.jpg" alt="Airbus A320 in Skybound" width="1600" height="970">
+        <img src="screenshots/night.jpg" alt="Boeing 777-300ER in Skybound" width="1600" height="970">
+      </div>
+      <div class="captions wrap">
+        <div class="on"><p class="eyebrow">Real aircraft</p><h2>Airbus A380</h2><p>Two full decks, painted for Mirage Air.</p></div>
+        <div><p class="eyebrow">Real aircraft</p><h2>F-15 Eagle</h2><p>Twin jets over the Grand Canyon.</p></div>
+        <div><p class="eyebrow">Real aircraft</p><h2>P-51 Mustang</h2><p>A propeller, the Alps and nothing else.</p></div>
+        <div><p class="eyebrow">Real aircraft</p><h2>Airbus A320</h2><p>Sardine Air, on its way into Sydney.</p></div>
+        <div><p class="eyebrow">Real aircraft</p><h2>Boeing 777-300ER</h2><p>Dubai, after dark.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap reveal">
+    <p class="eyebrow">New in version 1.6</p>
+    <h2>Drag from day to night.</h2>
+    <div class="compare">
+      <img src="screenshots/city-day.jpg" alt="A 787 cockpit over Dubai by day" width="1600" height="970">
+      <img class="over" src="screenshots/city-night.jpg" alt="The same cockpit at night, with the city lit below" width="1600" height="970">
+      <span class="bar" aria-hidden="true"></span>
+      <input type="range" min="0" max="100" value="50" aria-label="Show more day or more night">
+    </div>
+  </section>
+
+  <div class="wrap">
+  <div class="dials reveal">
+    <div class="dial"><b data-count="22">22</b><span>aircraft, real ones and our own</span></div>
+    <div class="dial"><b data-count="19">19</b><span>missions, up to three stars each</span></div>
+    <div class="dial"><b data-count="47">47</b><span>famous places to find</span></div>
+    <div class="dial"><b data-count="32">32</b><span>airports to jump straight onto final approach</span></div>
+  </div>
+
+  <section class="reveal">
+    <p class="eyebrow">Also new</p>
+    <h2>Clearer to fly. Better to look at.</h2>
+    <div class="cards">
+      <div class="card"><h3>A new display</h3><p>Instruments on dark glass, one status card, and nothing in your way when you are high up.</p></div>
+      <div class="card"><h3>Reflections</h3><p>Water and windows mirror more of the world around them.</p></div>
+      <div class="card"><h3>Sea and snow</h3><p>Surf on the shore, white caps in the wind, and mountain snow that is white.</p></div>
+      <div class="card"><h3>Replay and photos</h3><p>Watch your flight again and take pictures of it.</p></div>
+      <div class="card"><h3>Logbook</h3><p>Every flight is written down, with badges for the way you fly.</p></div>
+      <div class="card"><h3>Time, faster</h3><p>The autopilot can run up to 256 times as fast on long flights.</p></div>
+    </div>
+  </section>
+
+  <section class="more reveal">
+    <a class="card" href="gallery.html"><h3>Gallery &rarr;</h3><p>Sydney, the Matterhorn, New York and more.</p></a>
+    <a class="card" href="features.html"><h3>Features &rarr;</h3><p>Routes, live weather, landing challenges and aircraft.</p></a>
+    <a class="card" href="controls.html"><h3>Controls &rarr;</h3><p>Keyboard and controller, and how to take off and land.</p></a>
+  </section>
+  </div>
+</main>
+<footer class="wrap">
+  <p class="ai"><strong>Made with AI.</strong> The code, artwork, airline designs and text were largely produced by Claude, an AI model, under a person’s direction. It can contain mistakes. It is a game, not a training aid: do not use it for real flying or navigation.</p>
+  <p>Screenshots from the game. Imagery: U.S. Geological Survey (USA); <a href="https://cloudless.eox.at">EOxCloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0. Buildings, water and trees: OpenStreetMap contributors and OpenFreeMap.</p>
+  <p>This page uses no cookies or analytics. Skybound is not affiliated with any aircraft maker, airline or map provider.</p>
+  <p><a href="readme.html">Manual</a> · <a href="security.html">Security and privacy</a> · <a href="licences.html">Licences</a></p>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

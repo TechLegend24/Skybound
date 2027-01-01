@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleName</key><string>Skybound Metal</string>
+  <key>CFBundleIdentifier</key><string>local.skybound.metal</string>
+  <key>CFBundleExecutable</key><string>Skybound</string>
+  <key>CFBundleIconFile</key><string>icon</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>1.6</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.simulation-games</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>GCSupportsGameMode</key><false/>
+  <key>LSSupportsGameMode</key><false/>
+  <key>NSLocalNetworkUsageDescription</key><string>Finds other players on your Wi-Fi, so that you can see each other fly. Only used while multiplayer is on.</string>
+  <key>NSBonjourServices</key><array><string>_skybound._udp</string></array>
+</dict></plist>

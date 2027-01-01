@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<PropertyList include="common.xml">
+<sim><description>Tester 200</description><aero>tester</aero></sim></PropertyList>
