@@ -5,3 +5,4 @@ dist/
 backups/
 xcuserdata/
 .build/
+native/PC/Vulkan/headers/

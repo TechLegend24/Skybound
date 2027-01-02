@@ -29,6 +29,31 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shaders, path: native/out, retention-days: 7 }
+  graphics:
+    name: Graphics
+    needs: shaders
+    runs-on: ubuntu-24.04
+    container: swift:6.3.3-noble
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: KhronosGroup/Vulkan-Headers, ref: v1.3.296, path: native/PC/Vulkan/headers }
+      - uses: actions/download-artifact@v4
+        with: { name: shaders, path: native/out }
+      - name: Install a graphics driver that needs no graphics chip
+        run: apt-get update -q && apt-get install -yq --no-install-recommends mesa-vulkan-drivers libvulkan1 vulkan-validationlayers
+      - name: Build
+        run: swift build -c release --product GraphicsTest
+      - name: Draw, with Vulkan's own checks on
+        shell: bash
+        env: { SKYBOUND_CHECK: 1, SKYBOUND_SHADERS: out }
+        run: |
+          set -o pipefail; .build/release/GraphicsTest Resources Sources/Renderer.swift pictures 2>&1 | tee log | head -c 60000
+          if grep -qi 'validation error\|VUID' log; then echo "== Vulkan found misuse"; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures, path: native/pictures, retention-days: 7 }
   linux:
     strategy:
       fail-fast: false
@@ -42,6 +67,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: KhronosGroup/Vulkan-Headers, ref: v1.3.296, path: native/PC/Vulkan/headers }
       - name: Build
         run: swift build -c release
       - name: Core tests
@@ -59,6 +86,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: KhronosGroup/Vulkan-Headers, ref: v1.3.296, path: native/PC/Vulkan/headers }
       - name: Install Swift
         shell: pwsh
         run: |

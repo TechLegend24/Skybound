@@ -7,7 +7,7 @@ It reads the part of Metal's language that the game uses, and stops with an erro
 Each shader becomes one .spv file, and shaders.json says which Metal slot each of its buffers and pictures came from.
 
 Where things go in descriptor set 0: vertex buffers at their own index, fragment buffers from 8, vertex pictures from 16,
-fragment pictures from 24. Compute shaders use the vertex places. Samplers are set 1, in the order listed in shaders.json.
+fragment pictures from 24. Compute shaders use the vertex places. Samplers are set 1, or 2 for a fragment shader, in the order listed in shaders.json.
 """
 import json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -27,6 +27,7 @@ vec3 sound(vec3 c, float most) {
     c = clamp(mix(c, vec3(0), bvec3(broken.x && !endless.x, broken.y && !endless.y, broken.z && !endless.z)), 0.0, 1e4);
     float m = max(c.r, max(c.g, c.b)); return m > most ? c * (most / m) : c;
 }""")}
+GROUPS = {"noiseCS": (4, 4, 4), "seaCS": (8, 8, 1), "treeCS": (1, 1, 1)} # how many threads work together
 MACROS = {
     "aoFS AT": ("({ int2 k = clamp(q + (o), int2(0), top); float d_ = f.size.z / max(depth.read(uint2(k)), 1e-7); float3(((float2(k) + 0.5) / f.size.xy * 2 - 1) * lens * d_, d_); })", "q, top, lens, depth",
                 "float3 AT_ao(int2 q, int2 top, float2 lens, depth2d<float> depth, int2 o) { int2 k = clamp(q + o, int2(0), top); float d_ = f.size.z / max(depth.read(uint2(k)), 1e-7); return float3(((float2(k) + 0.5) / f.size.xy * 2 - 1) * lens * d_, d_); }"),
@@ -216,6 +217,15 @@ def read(source):
 # ---- writing ----------------------------------------------------------------
 def safe(n): return n + "_r" if n in RESERVED else n
 
+def sampling(how):
+    """Metal's words for how a picture is looked at, as plain facts."""
+    x = dict(p.split("::", 1) if "::" in p else re.match(r"(\w+)\((\d+)\)", p).groups() for p in how.split(","))
+    known = {"filter", "mip_filter", "address", "s_address", "t_address", "compare_func", "max_anisotropy"}
+    if set(x) - known or x["filter"] != "linear" or x.get("compare_func", "less_equal") != "less_equal" or x.get("mip_filter", "linear") != "linear": fail("unknown sampler " + how)
+    for k in ("address", "s_address", "t_address"):
+        if x.get(k, "repeat") not in ("repeat", "clamp_to_edge"): fail("unknown sampler " + how)
+    return {"repeatX": x.get("s_address", x.get("address")) == "repeat", "repeatY": x.get("t_address", x.get("address")) == "repeat", "smoothSizes": "mip_filter" in x, "compares": "compare_func" in x, "steep": int(x.get("max_anisotropy", 1))}
+
 class Writer:
     """Writes one entry point with everything it calls."""
     def __init__(self, unit, entry):
@@ -357,12 +367,12 @@ class Writer:
             if n.startswith("[[buffer"):
                 at = i + (8 if shade else 0); t = self.type(p["name"]); many = p["mark"] == "*"; w = "device" in p["words"] and "const" not in p["words"]
                 head.append(f"layout(scalar, set = 0, binding = {at}) {('' if w else 'readonly ') + 'buffer' if many else 'uniform'} B{i} {{ {t} {safe(p['id'])}{'[]' if many else ''}; }};")
-                slots.append({"slot": i, "binding": at, "type": "storage" if many else "uniform"})
+                slots.append({"slot": i, "binding": at, "type": "storage" if many else "uniform", "solid": False})
             elif n.startswith("[[texture"):
                 at = i + (24 if shade else 16); x = PICTURES[p["name"]][0]
                 if p["access"] == "write":
-                    head.append(f"layout(set = 0, binding = {at}) writeonly uniform image{x[-2:]} {safe(p['id'])};"); slots.append({"slot": i, "binding": at, "type": "image"})
-                else: head.append(f"layout(set = 0, binding = {at}) uniform {x} T_{p['id']};"); give.append(f"T_{p['id']}"); slots.append({"slot": i, "binding": at, "type": "texture"})
+                    head.append(f"layout(set = 0, binding = {at}) writeonly uniform image{x[-2:]} {safe(p['id'])};"); slots.append({"slot": i, "binding": at, "type": "image", "solid": x == "texture3D"})
+                else: head.append(f"layout(set = 0, binding = {at}) uniform {x} T_{p['id']};"); give.append(f"T_{p['id']}"); slots.append({"slot": i, "binding": at, "type": "texture", "solid": x == "texture3D"})
             elif n == "[[vertex_id]]": give.append("uint(gl_VertexIndex)")
             elif n == "[[instance_id]]": give.append("uint(gl_InstanceIndex)")
             elif n == "[[thread_position_in_grid]]": give.append({"uint": "gl_GlobalInvocationID.x", "uint2": "gl_GlobalInvocationID.xy", "uint3": "gl_GlobalInvocationID"}[p["name"]])
@@ -375,8 +385,8 @@ class Writer:
             else: fail(f"{f.name} takes something unknown: {p['id']} {n}")
         call = f"{safe(f.name)}({', '.join(give)})"
         if f.kind == "kernel":
-            size = {"noiseCS": "4, 4, 4", "seaCS": "8, 8, 1", "treeCS": "1, 1, 1"}.get(f.name) or fail("give a group size for " + f.name)
-            x, y, z = size.split(", "); head.insert(0, f"layout(local_size_x = {x}, local_size_y = {y}, local_size_z = {z}) in;"); lines.append(call + ";")
+            size = GROUPS.get(f.name) or fail("give a group size for " + f.name)
+            x, y, z = size; head.insert(0, f"layout(local_size_x = {x}, local_size_y = {y}, local_size_z = {z}) in;"); lines.append(call + ";")
         elif f.ret in self.structs:
             lines.append(f"{f.ret} o_ = {call};")
             for at, (k, name, mark) in enumerate(self.structs[f.ret]):
@@ -395,9 +405,9 @@ class Writer:
         self.scope = {}; consts = [self.let(c) for c in self.consts]
         for n in sorted(self.types): shape(n)
         flags = [f"layout(constant_id = {self.flags[n][1]}) const {self.flags[n][0]} {n} = false;" for n in sorted(self.needs)]
-        sets = [f"layout(set = 1, binding = {i}) uniform sampler{'Shadow' if 'compare_func' in h else ''} S{i};" for i, h in enumerate(self.used)]
+        sets = [f"layout(set = {2 if shade else 1}, binding = {i}) uniform sampler{'Shadow' if 'compare_func' in h else ''} S{i};" for i, h in enumerate(self.used)]
         text = HEAD + "\n".join(consts + flags + shapes + sets + head + [self.texts[n] for n in self.order] + [body, "void main() {\n    " + "\n    ".join(lines) + "\n}"]) + "\n"
-        return text, {"name": f.name, "stage": {"vertex": "vert", "fragment": "frag", "kernel": "comp"}[f.kind], "slots": slots, "samplers": self.used}
+        return text, {"name": f.name, "stage": {"vertex": "vert", "fragment": "frag", "kernel": "comp"}[f.kind], "slots": slots, "samplers": [sampling(h) for h in self.used], "group": list(GROUPS.get(f.name, ()))}
 
 def main():
     source, out = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True); unit = read(open(source, encoding="utf-8").read()); all_, jobs = [], []
@@ -410,7 +420,7 @@ def main():
         name, stage, path = j; raw, spv = path + ".raw", os.path.join(out, name + ".spv")
         a = subprocess.run(["glslangValidator", "-V", "--target-env", "vulkan1.3", "-S", stage, "-o", raw, path], capture_output=True, text=True)
         if a.returncode: return name, a.stdout
-        b = subprocess.run(["spirv-opt", "--target-env=vulkan1.3", "-O", raw, "-o", spv], capture_output=True, text=True)
+        b = subprocess.run(["spirv-opt", "--target-env=vulkan1.3", "--scalar-block-layout", "-O", raw, "-o", spv], capture_output=True, text=True)
         if b.returncode: return name, b.stderr
         c = subprocess.run(["spirv-val", "--target-env", "vulkan1.3", "--scalar-block-layout", spv], capture_output=True, text=True); os.remove(raw)
         return name, c.stderr if c.returncode else None

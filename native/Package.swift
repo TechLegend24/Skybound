@@ -9,9 +9,13 @@ let package = Package(
     name: "Skybound",
     targets: [
         .target(name: "simd", path: "PC/simd"),
-        .target(name: "Metal", path: "PC/Metal"),
+        // Vulkan, behind a few plain C calls. Its headers come from github.com/KhronosGroup/Vulkan-Headers, see pc.yml.
+        .target(name: "skygpu", path: "PC/Vulkan", exclude: ["headers"], sources: ["skygpu.cpp"], publicHeadersPath: "include", cxxSettings: [.headerSearchPath("headers/include")]),
+        .target(name: "Metal", dependencies: ["skygpu"], path: "PC/Metal"),
         // The same tests that test.sh runs on the Mac: flight physics, map maths, building shapes and picture packing.
-        .executableTarget(name: "CoreTests", dependencies: ["simd", "Metal"], path: ".", exclude: ["PC/simd", "PC/Metal"], sources: core + ["PC/Shared", "Tests/main.swift"]),
+        .executableTarget(name: "CoreTests", dependencies: ["simd", "Metal"], path: ".", exclude: ["PC/simd", "PC/Metal", "PC/Vulkan"], sources: core + ["PC/Shared", "Tests/main.swift"]),
+        // Draws a made-up scene with most of the game's shaders. The same file runs on a Mac, to compare the pictures.
+        .executableTarget(name: "GraphicsTest", dependencies: ["simd", "Metal"], path: "Tests/graphics"),
     ],
-    swiftLanguageVersions: [.v5]
+    swiftLanguageVersions: [.v5], cxxLanguageStandard: .cxx17
 )
