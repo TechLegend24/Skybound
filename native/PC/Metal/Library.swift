@@ -58,10 +58,10 @@ public final class MTLRenderPipelineColorAttachmentDescriptor {
     public var pixelFormat = MTLPixelFormat.invalid, isBlendingEnabled = false
     public var sourceRGBBlendFactor = MTLBlendFactor.one, sourceAlphaBlendFactor = MTLBlendFactor.one, destinationRGBBlendFactor = MTLBlendFactor.zero, destinationAlphaBlendFactor = MTLBlendFactor.zero
     var mix: Int32 {
-        if !isBlendingEnabled { return Int32(SKY_COPY.rawValue) }
+        if !isBlendingEnabled { return Int32(SKY_COPY) }
         switch (sourceRGBBlendFactor, sourceAlphaBlendFactor, destinationRGBBlendFactor, destinationAlphaBlendFactor) {
-        case (.one, .one, .oneMinusSourceAlpha, .oneMinusSourceAlpha): return Int32(SKY_BLEND.rawValue)
-        case (.destinationColor, .zero, .one, .one): return Int32(SKY_BRIGHTEN.rawValue)
+        case (.one, .one, .oneMinusSourceAlpha, .oneMinusSourceAlpha): return Int32(SKY_BLEND)
+        case (.destinationColor, .zero, .one, .one): return Int32(SKY_BRIGHTEN)
         default: fatalError("this way of blending is not known to PC/Vulkan")
         }
     }

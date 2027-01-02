@@ -36,7 +36,7 @@ public class MTLRenderPassAttachmentDescriptor {
     public var texture, resolveTexture: MTLTexture?, loadAction = MTLLoadAction.dontCare, storeAction = MTLStoreAction.dontCare
     func target(_ clear: (Float, Float, Float, Float), _ cb: MTLCommandBuffer) -> sky_target {
         let resolves = storeAction == .multisampleResolve || storeAction == .storeAndMultisampleResolve; cb.held.append(texture!); if resolves, let r = resolveTexture { cb.held.append(r) }
-        return sky_target(to: texture!.raw, resolved: resolves ? resolveTexture?.raw : nil, load: Int32((loadAction == .load ? SKY_KEEP : loadAction == .clear ? SKY_CLEAR : SKY_ANY).rawValue), store: storeAction == .store || storeAction == .storeAndMultisampleResolve, clear: clear)
+        return sky_target(to: texture!.raw, resolved: resolves ? resolveTexture?.raw : nil, load: Int32(loadAction == .load ? SKY_KEEP : loadAction == .clear ? SKY_CLEAR : SKY_ANY), store: storeAction == .store || storeAction == .storeAndMultisampleResolve, clear: clear)
     }
 }
 public final class MTLRenderPassColorAttachmentDescriptor: MTLRenderPassAttachmentDescriptor { public var clearColor = MTLClearColor(alpha: 1) }

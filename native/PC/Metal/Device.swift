@@ -24,7 +24,7 @@ public final class MTLTexture: MTLResource {
     public let width, height, depth, mipmapLevelCount, sampleCount: Int, pixelFormat: MTLPixelFormat
     init?(_ d: MTLTextureDescriptor, _ device: MTLDevice) {
         let kind = d.textureType == .type3D ? SKY_3D : d.textureType == .type2DMultisample ? SKY_2D_SMOOTH : SKY_2D
-        guard let t = sky_texture_make(Int32(kind.rawValue), Int32(d.pixelFormat.rawValue), Int32(d.width), Int32(d.height), Int32(d.depth), Int32(d.mipmapLevelCount), Int32(d.sampleCount), Int32(d.usage.rawValue), d.storageMode == .memoryless) else { return nil }
+        guard let t = sky_texture_make(Int32(kind), Int32(d.pixelFormat.rawValue), Int32(d.width), Int32(d.height), Int32(d.depth), Int32(d.mipmapLevelCount), Int32(d.sampleCount), Int32(d.usage.rawValue), d.storageMode == .memoryless) else { return nil }
         raw = t; width = d.width; height = d.height; depth = d.depth; mipmapLevelCount = d.mipmapLevelCount; sampleCount = d.sampleCount; pixelFormat = d.pixelFormat; self.device = device
     }
     deinit { sky_texture_free(raw) }

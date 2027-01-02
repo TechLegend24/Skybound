@@ -10,7 +10,9 @@ let package = Package(
     targets: [
         .target(name: "simd", path: "PC/simd"),
         // Vulkan, behind a few plain C calls. Its headers come from github.com/KhronosGroup/Vulkan-Headers, see pc.yml.
-        .target(name: "skygpu", path: "PC/Vulkan", exclude: ["headers"], sources: ["skygpu.cpp"], publicHeadersPath: "include", cxxSettings: [.headerSearchPath("headers/include")]),
+        // Microsoft's C++ library asks for a newer compiler than Swift brings, though the little used here is fine with it.
+        .target(name: "skygpu", path: "PC/Vulkan", exclude: ["headers"], sources: ["skygpu.cpp"], publicHeadersPath: "include", cxxSettings: [.headerSearchPath("headers/include"),
+            .define("_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH", .when(platforms: [.windows]))]),
         .target(name: "Metal", dependencies: ["skygpu"], path: "PC/Metal"),
         // The same tests that test.sh runs on the Mac: flight physics, map maths, building shapes and picture packing.
         .executableTarget(name: "CoreTests", dependencies: ["simd", "Metal"], path: ".", exclude: ["PC/simd", "PC/Metal", "PC/Vulkan"], sources: core + ["PC/Shared", "Tests/main.swift"]),
