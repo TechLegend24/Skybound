@@ -140,6 +140,7 @@ final class Friends {
     var called: (ok: Bool, secs: Double)? { hand.map { h in (flows.contains { $0.to == Self.byHand && $0.talks && Self.now - $0.heard < Self.silence }, Self.now - h.at) } }
     /// This Mac's addresses on local networks and private network apps, for the others to type in.
     static func addresses() -> [String] {
+#if canImport(Darwin)
         var list: UnsafeMutablePointer<ifaddrs>?, out: [(Int, String)] = []; guard getifaddrs(&list) == 0 else { return [] }; defer { freeifaddrs(list) }
         var p = list; while let i = p { defer { p = i.pointee.ifa_next }
             guard let a = i.pointee.ifa_addr, a.pointee.sa_family == UInt8(AF_INET), i.pointee.ifa_flags & UInt32(IFF_UP | IFF_LOOPBACK) == UInt32(IFF_UP) else { continue }
@@ -148,6 +149,9 @@ final class Friends {
             let s = String(cString: b); if !s.hasPrefix("169.254."), !out.contains(where: { $0.1 == s }) { out.append((name.hasPrefix("en") ? 0 : 1, s)) }
         }
         return out.sorted { $0.0 < $1.0 }.map(\.1)
+#else
+        return [] // local play is not written for Linux and Windows yet
+#endif
     }
     /// For tests on one Mac: this port here, that one there, and nothing announced.
     var direct: (mine: UInt16, theirs: UInt16)?

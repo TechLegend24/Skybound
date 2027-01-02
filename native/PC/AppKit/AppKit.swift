@@ -8,6 +8,8 @@ public final class NSFont {
     public struct Weight { public static let regular = Weight(), medium = Weight(), semibold = Weight(), bold = Weight() }
     public let pointSize: CGFloat
     init(_ s: CGFloat) { pointSize = s }
+    public var ascender: CGFloat { pointSize * 0.8 }
+    public var descender: CGFloat { -pointSize * 0.2 }
     public static func monospacedSystemFont(ofSize s: CGFloat, weight: Weight) -> NSFont { NSFont(s) }
 }
 extension NSAttributedString.Key {

@@ -7,7 +7,7 @@ import PackageDescription
 let apple = ["main", "UI", "Bench", "Internet", "Photoreal"].map { "Sources/\($0).swift" }
 let stand = ["simd", "CoreGraphics", "Combine", "AppKit", "CoreText", "ImageIO", "QuartzCore", "Metal", "MetalKit", "MetalFX", "Network", "AVFoundation", "GameController", "CoreHaptics"]
 // Foundation keeps web requests apart here; the game's files expect them with the rest of it.
-let web: [SwiftSetting] = [.unsafeFlags(["-enable-testing", "-Xfrontend", "-import-module", "-Xfrontend", "FoundationNetworking"])]
+let web: [SwiftSetting] = [.unsafeFlags(["-enable-testing", "-Xfrontend", "-import-module", "-Xfrontend", "FoundationNetworking", "-Xfrontend", "-import-module", "-Xfrontend", "FoundationXML"])]
 
 let package = Package(
     name: "Skybound",

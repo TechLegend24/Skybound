@@ -2,13 +2,24 @@
 @_exported import Foundation
 public enum POSIXErrorCode: Int32 { case EADDRINUSE = 98 }
 public enum NWError: Error { case posix(POSIXErrorCode), dns(Int32), tls(Int32) }
-public struct IPv4Address: Hashable {}
-public struct IPv6Address: Hashable {}
+public struct IPv4Address: Hashable {
+    let text: String
+    public init?(_ s: String) { let p = s.split(separator: ".", omittingEmptySubsequences: false); guard p.count == 4, p.allSatisfy({ UInt8($0) != nil }) else { return nil }; text = s }
+}
+public struct IPv6Address: Hashable {
+    let text: String
+    public init?(_ s: String) {
+        let a = s.split(separator: "%", maxSplits: 1).first.map(String.init) ?? "", p = a.split(separator: ":", omittingEmptySubsequences: false)
+        let short = a.components(separatedBy: "::").count - 1
+        guard p.count >= 3, p.count <= 8 + short, short == 1 || short == 0 && p.count == 8, p.allSatisfy({ $0.count <= 4 && $0.allSatisfy(\.isHexDigit) }) else { return nil }
+        text = s
+    }
+}
 public enum NWEndpoint: Hashable {
     public enum Host: Hashable, ExpressibleByStringLiteral {
-        case name(String), ipv4(IPv4Address), ipv6(IPv6Address)
-        public init(_ s: String) { self = .name(s) }
-        public init(stringLiteral s: String) { self = .name(s) }
+        case name(String, Int?), ipv4(IPv4Address), ipv6(IPv6Address)
+        public init(_ s: String) { self = .name(s, nil) }
+        public init(stringLiteral s: String) { self = .name(s, nil) }
     }
     public struct Port: Hashable { public let rawValue: UInt16; public init?(rawValue: UInt16) { self.rawValue = rawValue } }
     case hostPort(host: Host, port: Port)
