@@ -8,6 +8,7 @@ public final class MTLCommandQueue {
     init(_ d: MTLDevice) { device = d }
     public func makeCommandBuffer() -> MTLCommandBuffer? { sky_list_begin().map { MTLCommandBuffer($0, self) } }
 }
+public protocol MTLDrawable: AnyObject {}
 public enum MTLCommandBufferStatus { case notEnqueued, committed, completed, error }
 public final class MTLCommandBuffer {
     public private(set) var status = MTLCommandBufferStatus.notEnqueued
@@ -24,6 +25,8 @@ public final class MTLCommandBuffer {
             gpuEndTime = s; status = error == nil ? .completed : .error; sky_list_free(list); held.removeAll(); done.leave(); let h = handlers; handlers = []; for f in h { f(self) }
         }
     }
+    /// Nothing is put on screen until there is a window.
+    public func present(_ d: MTLDrawable) {}
     public func waitUntilCompleted() { done.wait() }
     public func makeBlitCommandEncoder() -> MTLBlitCommandEncoder? { MTLBlitCommandEncoder(self) }
     public func makeComputeCommandEncoder() -> MTLComputeCommandEncoder? { MTLComputeCommandEncoder(self) }

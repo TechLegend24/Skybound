@@ -3,7 +3,7 @@ import Foundation
 
 public enum MTLPixelFormat: UInt32 {
     case invalid = 0, r8Unorm, rgba8Unorm, rgba8Unorm_srgb, bgra8Unorm, rg16Float, rgba16Float, rg11b10Float, r32Float
-    case bc4_rUnorm, bc7_rgbaUnorm, bc7_rgbaUnorm_srgb, depth16Unorm, depth32Float
+    case bc4_rUnorm, bc7_rgbaUnorm, bc7_rgbaUnorm_srgb, depth16Unorm, depth32Float, rgb10a2Unorm
     /// How many pixels across one stored block is, and how many bytes it takes.
     public var block: (side: Int, bytes: Int) {
         switch self {

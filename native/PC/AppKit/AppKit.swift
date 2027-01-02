@@ -2,6 +2,7 @@
 @_exported import CoreGraphics
 @_exported import CoreText
 @_exported import Combine
+@_exported import ImageIO
 @_exported import Foundation
 public final class NSColor { public static let white = NSColor(), black = NSColor() }
 public final class NSFont {

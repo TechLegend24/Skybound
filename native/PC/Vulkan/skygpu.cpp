@@ -48,7 +48,7 @@ bool clamps, steep_ok; std::mutex queue_lock;
 void say(char *why, size_t room, const char *form, ...) { va_list a; va_start(a, form); vsnprintf(why, room, form, a); va_end(a); }
 VkFormat form(int f) {
     static const VkFormat all[] = {VK_FORMAT_UNDEFINED, VK_FORMAT_R8_UNORM, VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_R8G8B8A8_SRGB, VK_FORMAT_B8G8R8A8_UNORM, VK_FORMAT_R16G16_SFLOAT, VK_FORMAT_R16G16B16A16_SFLOAT,
-        VK_FORMAT_B10G11R11_UFLOAT_PACK32, VK_FORMAT_R32_SFLOAT, VK_FORMAT_BC4_UNORM_BLOCK, VK_FORMAT_BC7_UNORM_BLOCK, VK_FORMAT_BC7_SRGB_BLOCK, VK_FORMAT_D16_UNORM, VK_FORMAT_D32_SFLOAT};
+        VK_FORMAT_B10G11R11_UFLOAT_PACK32, VK_FORMAT_R32_SFLOAT, VK_FORMAT_BC4_UNORM_BLOCK, VK_FORMAT_BC7_UNORM_BLOCK, VK_FORMAT_BC7_SRGB_BLOCK, VK_FORMAT_D16_UNORM, VK_FORMAT_D32_SFLOAT, VK_FORMAT_A2B10G10R10_UNORM_PACK32};
     return all[f];
 }
 int block_bytes(int f) { static const int all[] = {0, 1, 4, 4, 4, 4, 8, 4, 4, 8, 16, 16, 2, 4}; return all[f]; }

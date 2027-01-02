@@ -18,7 +18,7 @@ let package = Package(
         .target(name: "ImageIO", dependencies: ["CoreGraphics"], path: "PC/ImageIO"),
         .target(name: "QuartzCore", dependencies: ["CoreGraphics", "Metal"], path: "PC/QuartzCore"),
         .target(name: "CoreText", dependencies: ["CoreGraphics"], path: "PC/CoreText"),
-        .target(name: "AppKit", dependencies: ["CoreGraphics", "CoreText", "Combine"], path: "PC/AppKit"),
+        .target(name: "AppKit", dependencies: ["CoreGraphics", "CoreText", "Combine", "ImageIO"], path: "PC/AppKit"),
         .target(name: "MetalKit", dependencies: ["Metal"], path: "PC/MetalKit"),
         .target(name: "MetalFX", dependencies: ["Metal"], path: "PC/MetalFX"),
         .target(name: "Network", path: "PC/Network"),
