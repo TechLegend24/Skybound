@@ -66,17 +66,17 @@ while running {
     var event = SDL_Event()
     while SDL_PollEvent(&event) {
         switch event.type {
-        case SDL_EVENT_QUIT.rawValue: running = false
-        case SDL_EVENT_KEY_DOWN.rawValue:
+        case UInt32(SDL_EVENT_QUIT.rawValue): running = false
+        case UInt32(SDL_EVENT_KEY_DOWN.rawValue):
             guard let k = mac[UInt32(event.key.scancode.rawValue)] else { break }
             if k == 36 && game.mode == .menu { game.startFlight() } else { _ = game.keyDown(k, repeated: event.key.repeat) }
-        case SDL_EVENT_KEY_UP.rawValue: if let k = mac[UInt32(event.key.scancode.rawValue)] { game.keyUp(k) }
-        case SDL_EVENT_WINDOW_FOCUS_LOST.rawValue: game.keys = []
-        case SDL_EVENT_MOUSE_BUTTON_DOWN.rawValue: if event.button.button == 1 { held = true; dragged = 0 }
-        case SDL_EVENT_MOUSE_MOTION.rawValue: if held { dragged += abs(event.motion.xrel) + abs(event.motion.yrel); game.drag(Double(event.motion.xrel), Double(event.motion.yrel)) }
-        case SDL_EVENT_MOUSE_BUTTON_UP.rawValue:
+        case UInt32(SDL_EVENT_KEY_UP.rawValue): if let k = mac[UInt32(event.key.scancode.rawValue)] { game.keyUp(k) }
+        case UInt32(SDL_EVENT_WINDOW_FOCUS_LOST.rawValue): game.keys = []
+        case UInt32(SDL_EVENT_MOUSE_BUTTON_DOWN.rawValue): if event.button.button == 1 { held = true; dragged = 0 }
+        case UInt32(SDL_EVENT_MOUSE_MOTION.rawValue): if held { dragged += abs(event.motion.xrel) + abs(event.motion.yrel); game.drag(Double(event.motion.xrel), Double(event.motion.yrel)) }
+        case UInt32(SDL_EVENT_MOUSE_BUTTON_UP.rawValue):
             if event.button.button == 1 { held = false; game.dragEnd(); if dragged < 4 { game.click(point(event.button.x, event.button.y)) } }
-        case SDL_EVENT_MOUSE_WHEEL.rawValue:
+        case UInt32(SDL_EVENT_MOUSE_WHEEL.rawValue):
             let up = Double(event.wheel.y)
             if !game.bigMap && game.overMap(point(event.wheel.mouse_x, event.wheel.mouse_y)) { game.peek(up > 0) } else if game.mode == .fly && game.bigMap { game.zoomMap(up * 0.3) }
         default: break
