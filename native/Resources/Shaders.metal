@@ -795,7 +795,8 @@ vertex TreeIO treeVS(uint i [[vertex_id]], uint k [[instance_id]], constant City
     o.n = normalize(c.east.xyz * nl.x + c.north.xyz * nl.y + c.up.xyz * nl.z); o.face = o.n; o.pos = f.viewProj * float4(o.rel, 1);
     float3 leaf = pine ? float3(0.028, 0.050, 0.026) : float3(0.040, 0.066, 0.020);
     float dry = smoothstep(0.35, 0.75, stands(r.g / 9.0 + 53.0));
-    o.color = mix(r.photo * clamp(0.06 / max(r.lum, 0.004), 0.75, 1.5), leaf, 0.22) * (0.78 + 0.5 * h.x) * mix(float3(0.9, 1.0, 1.02), float3(1.18, 1.05, 0.82), dry * 0.7 + 0.3 * h.y); // each takes its colour from the ground it stands on o.leaf = float3(flat * wide, high * tall) + h.xyx * 40; o.high = rise; return o;
+    o.color = mix(r.photo * clamp(0.06 / max(r.lum, 0.004), 0.75, 1.5), leaf, 0.22) * (0.78 + 0.5 * h.x) * mix(float3(0.9, 1.0, 1.02), float3(1.18, 1.05, 0.82), dry * 0.7 + 0.3 * h.y); // each takes its colour from the ground it stands on
+    o.leaf = float3(flat * wide, high * tall) + h.xyx * 40; o.high = rise; return o;
 }
 /// A disc facing the sun through the middle of each tree. Its near side stays lit and its far side falls into shade.
 vertex float4 treeShadowVS(uint i [[vertex_id]], uint k [[instance_id]], constant CityU &c [[buffer(1)]], constant float4x4 &m [[buffer(2)]], constant TreeU &t [[buffer(3)]], constant float4 &sun [[buffer(4)]], const device uchar *list [[buffer(5)]],

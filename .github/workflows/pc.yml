@@ -16,6 +16,19 @@ defaults:
   run:
     working-directory: native
 jobs:
+  shaders:
+    name: Shaders
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the shader compilers
+        run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends glslang-tools spirv-tools
+      - name: Translate and compile
+        run: python3 PC/shaders.py Resources/Shaders.metal out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shaders, path: native/out, retention-days: 7 }
   linux:
     strategy:
       fail-fast: false
