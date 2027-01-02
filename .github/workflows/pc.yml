@@ -84,6 +84,7 @@ jobs:
         run: time .build/release/CoreTests
       - name: Game checks
         timeout-minutes: 5
+        env: { SKYBOUND_SHADERS: out }
         run: .build/release/GameTests Tests/sample/tester
   windows:
     strategy:
