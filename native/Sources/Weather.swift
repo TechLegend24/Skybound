@@ -80,9 +80,13 @@ struct Weather: Equatable {
                        rain: rain, snow: snow, storm: storm, depth: max(n.snow_depth ?? 0, 0), warm: n.temperature_2m ?? 15, height: answer.elevation ?? 0)
     }
     static func fetch(lon: Double, lat: Double) async -> Weather? {
+        #if !canImport(Darwin)
+        return nil // Linux and Windows have no live weather, only the game's own
+        #else
         guard let u = URL(string: String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,cloud_cover_low,visibility,precipitation,snowfall,snow_depth,weather_code,temperature_2m,wind_speed_850hPa,wind_direction_850hPa,wind_speed_500hPa,wind_direction_500hPa,wind_speed_250hPa,wind_direction_250hPa,wind_speed_50hPa,wind_direction_50hPa&wind_speed_unit=ms", lat, lon)),
               let (d, r) = try? await URLSession.shared.data(for: URLRequest(url: u, timeoutInterval: 12)), (r as? HTTPURLResponse)?.statusCode == 200 else { return nil }
         return read(d)
+        #endif
     }
     var sky: String { cloud < 0.06 ? "clear" : cloud > 0.85 ? "overcast" : sight < 4000 ? "mist" : "clouds" }
     var amount: Double { 0.2 + cloud * cloud * 1.4 + 0.12 * clamp(falling * 4, 0, 1) }
