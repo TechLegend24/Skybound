@@ -1,0 +1,67 @@
+# Builds and tests Skybound for Linux and Windows, on ARM and on ordinary PCs.
+name: Linux and Windows
+on:
+  push:
+    branches: [pc-port]
+    paths: ["native/**", ".github/workflows/pc.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pc-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  SWIFT: 6.3.3
+defaults:
+  run:
+    working-directory: native
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: amd64, os: ubuntu-24.04 }
+          - { name: arm64, os: ubuntu-24.04-arm }
+    name: Linux ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    container: swift:6.3.3-noble
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: swift build -c release
+      - name: Core tests
+        shell: bash
+        run: time .build/release/CoreTests
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: amd64, os: windows-2025, kit: windows10, suffix: "" }
+          - { name: arm64, os: windows-11-arm, kit: windows10-arm64, suffix: "-arm64" }
+    name: Windows ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Swift
+        shell: pwsh
+        run: |
+          $u = "https://download.swift.org/swift-$env:SWIFT-release/${{ matrix.kit }}/swift-$env:SWIFT-RELEASE/swift-$env:SWIFT-RELEASE-windows10${{ matrix.suffix }}.exe"
+          curl.exe -fsSL --retry 3 -o "$env:RUNNER_TEMP\swift.exe" $u
+          $p = Start-Process -Wait -PassThru "$env:RUNNER_TEMP\swift.exe" -ArgumentList "/quiet", "/norestart"
+          if ($p.ExitCode -ne 0 -and $p.ExitCode -ne 3010) { throw "The Swift installer ended with $($p.ExitCode)" }
+          # Later steps do not see what an installer set, so hand it on.
+          foreach ($s in "Machine", "User") { foreach ($v in [Environment]::GetEnvironmentVariables($s).GetEnumerator()) {
+            if ($v.Key -eq "Path") { $v.Value -split ";" | Where-Object { $_ -like "*Swift*" } | Out-File -Append -Encoding utf8 $env:GITHUB_PATH }
+            elseif ($v.Key -eq "SDKROOT") { "SDKROOT=$($v.Value)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV } } }
+      - name: Build
+        shell: pwsh
+        run: swift --version; swift build -c release
+      - name: Core tests
+        shell: pwsh
+        run: |
+          $t = Measure-Command { .build\release\CoreTests.exe | Out-Host; $script:code = $LASTEXITCODE }
+          "took $($t.TotalSeconds) s"; exit $script:code
