@@ -9,6 +9,18 @@ import ImageIO
 
 let out = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "pictures")
 try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+// Every picture the game ships, decoded and added up: the Mac's line should match this one.
+var read = 0, failed = 0, sum = 0
+for f in (try! FileManager.default.contentsOfDirectory(atPath: "Resources")).sorted() where f.hasSuffix(".png") || f.hasSuffix(".jpg") {
+    guard let s = CGImageSourceCreateWithURL(URL(fileURLWithPath: "Resources/" + f) as CFURL, nil), let i = CGImageSourceCreateImageAtIndex(s, 0, nil) else { failed += 1; continue }
+    let (w, h) = (i.width, i.height); var px = [UInt8](repeating: 0, count: w * h * 4)
+    let c = CGContext(data: &px, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    c.draw(i, in: CGRect(x: 0, y: 0, width: w, height: h))
+    read += 1; for v in px { sum += Int(v) }
+}
+print("== pictures: \(read) read, \(failed) failed, sum \(sum)")
+if failed > 0 || read == 0 { exit(1) }
+
 let game = Game(renderer: try! Renderer(resources: URL(fileURLWithPath: "Resources")), testing: true), renderer = game.renderer
 let (w, h) = (1280, 800)
 let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: w, height: h, mipmapped: false); d.usage = [.renderTarget, .shaderRead]
@@ -36,15 +48,4 @@ for view in 1...2 {
     print("== view \(view): mode \(game.mode), \(colours.count) colours \(game.mode == .error ? game.panel.text : "")")
     if cb.error != nil || game.mode != expected || colours.count < 100 { print("FAIL: no real picture"); exit(1) }
 }
-// Every picture the game ships, decoded and added up: the Mac's line should match this one.
-var read = 0, failed = 0, sum = 0
-for f in (try! FileManager.default.contentsOfDirectory(atPath: "Resources")).sorted() where f.hasSuffix(".png") || f.hasSuffix(".jpg") {
-    guard let s = CGImageSourceCreateWithURL(URL(fileURLWithPath: "Resources/" + f) as CFURL, nil), let i = CGImageSourceCreateImageAtIndex(s, 0, nil) else { failed += 1; continue }
-    let (w, h) = (i.width, i.height); var px = [UInt8](repeating: 0, count: w * h * 4)
-    let c = CGContext(data: &px, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-    c.draw(i, in: CGRect(x: 0, y: 0, width: w, height: h))
-    read += 1; for v in px { sum += Int(v) }
-}
-print("== pictures: \(read) read, \(failed) failed, sum \(sum)")
-if failed > 0 || read == 0 { exit(1) }
 exit(0)
