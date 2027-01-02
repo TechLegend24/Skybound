@@ -16,6 +16,7 @@ public final class MTLBuffer: MTLResource {
     let raw: OpaquePointer; public let length: Int
     init?(_ n: Int) { guard let b = sky_buffer_make(n) else { return nil }; raw = b; length = n }
     deinit { sky_buffer_free(raw) }
+    public var allocatedSize: Int { length }
     public func contents() -> UnsafeMutableRawPointer { sky_buffer_memory(raw) }
     public var gpuAddress: UInt64 { 0 } // only for drawing all land at once, which is not done here
 }
@@ -28,6 +29,8 @@ public final class MTLTexture: MTLResource {
         raw = t; width = d.width; height = d.height; depth = d.depth; mipmapLevelCount = d.mipmapLevelCount; sampleCount = d.sampleCount; pixelFormat = d.pixelFormat; self.device = device
     }
     deinit { sky_texture_free(raw) }
+    /// A guess, at four bytes a pixel.
+    public var allocatedSize: Int { width * height * depth * sampleCount * 4 * (mipmapLevelCount > 1 ? 4 : 3) / 3 }
     public var gpuResourceID: MTLResourceID { MTLResourceID() }
     public func replace(region r: MTLRegion, mipmapLevel: Int, withBytes: UnsafeRawPointer, bytesPerRow: Int) {
         sky_texture_fill(raw, Int32(mipmapLevel), Int32(r.origin.x), Int32(r.origin.y), Int32(r.size.width), Int32(r.size.height), withBytes, bytesPerRow)

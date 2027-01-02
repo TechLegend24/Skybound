@@ -8,7 +8,9 @@ public final class MTLCommandQueue {
     init(_ d: MTLDevice) { device = d }
     public func makeCommandBuffer() -> MTLCommandBuffer? { sky_list_begin().map { MTLCommandBuffer($0, self) } }
 }
+public enum MTLCommandBufferStatus { case notEnqueued, committed, completed, error }
 public final class MTLCommandBuffer {
+    public private(set) var status = MTLCommandBufferStatus.notEnqueued
     let list: OpaquePointer; private let queue: MTLCommandQueue, done = DispatchGroup(); private var sent = false, handlers: [(MTLCommandBuffer) -> Void] = []
     var held = ContiguousArray<AnyObject>()
     public private(set) var gpuStartTime = 0.0, gpuEndTime = 0.0, error: Error?
@@ -16,10 +18,10 @@ public final class MTLCommandBuffer {
     deinit { if !sent { sky_list_free(list) } }
     public func addCompletedHandler(_ f: @escaping (MTLCommandBuffer) -> Void) { handlers.append(f) }
     public func commit() {
-        precondition(!sent, "handed in twice"); sent = true; done.enter(); let ok = sky_list_commit(list)
+        precondition(!sent, "handed in twice"); sent = true; status = .committed; done.enter(); let ok = sky_list_commit(list)
         queue.waiter.async { [self] in
             var s = 0.0; if !ok || !sky_list_wait(list, &s) { error = MTLFailure(why: "The graphics chip gave up on a list of commands.") }
-            gpuEndTime = s; sky_list_free(list); held.removeAll(); done.leave(); let h = handlers; handlers = []; for f in h { f(self) }
+            gpuEndTime = s; status = error == nil ? .completed : .error; sky_list_free(list); held.removeAll(); done.leave(); let h = handlers; handlers = []; for f in h { f(self) }
         }
     }
     public func waitUntilCompleted() { done.wait() }

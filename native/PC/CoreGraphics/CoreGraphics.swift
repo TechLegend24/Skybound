@@ -1,6 +1,6 @@
 // The part of Apple's CoreGraphics that the game draws with, done on the processor: filled and stroked paths,
 // clipping, pictures and two blend modes, into 8-bit grey or colour. As on Apple's, y points up and the first row is the top one.
-import Foundation
+@_exported import Foundation
 
 public enum CGImageAlphaInfo: UInt32 { case none = 0, premultipliedLast = 1, premultipliedFirst = 2, last = 3, first = 4, noneSkipLast = 5, noneSkipFirst = 6 }
 public enum CGBlendMode: Int32 { case normal, multiply, screen, overlay, darken, lighten }
