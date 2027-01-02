@@ -44,7 +44,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with: { name: shaders, path: native/out }
       - name: Install a graphics driver that needs no graphics chip
-        run: apt-get update -q && apt-get install -yq --no-install-recommends mesa-vulkan-drivers libvulkan1 vulkan-validationlayers
+        run: apt-get update -q && apt-get install -yq --no-install-recommends mesa-vulkan-drivers libvulkan1 vulkan-validationlayers libpng-dev libturbojpeg0-dev
       - name: Build
         run: swift build -c release --product GraphicsTest
       - name: Draw, with Vulkan's own checks on
@@ -84,7 +84,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with: { name: shaders, path: native/out }
       - name: Install a graphics driver that needs no graphics chip
-        run: apt-get update -q && apt-get install -yq --no-install-recommends mesa-vulkan-drivers libvulkan1
+        run: apt-get update -q && apt-get install -yq --no-install-recommends mesa-vulkan-drivers libvulkan1 libpng-dev libturbojpeg0-dev
       - name: Build
         run: swift build -c release
       - name: Core tests
