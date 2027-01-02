@@ -35,7 +35,8 @@ let package = Package(
             sources: ["Sources", "PC/Stubs", "PC/Shared"], swiftSettings: web),
         // The same tests that test.sh runs on the Mac: physics, map maths, shapes and picture packing; then the game's own.
         .executableTarget(name: "CoreTests", dependencies: ["Skybound"] + stand.map { .byName(name: $0) }, path: "Tests", exclude: ["game", "graphics", "sample"], sources: ["main.swift"], swiftSettings: web),
-        .executableTarget(name: "GameTests", dependencies: ["Skybound"] + stand.map { .byName(name: $0) }, path: "Tests/game", swiftSettings: web),
+        .executableTarget(name: "GameTests", dependencies: ["Skybound"] + stand.map { .byName(name: $0) }, path: "Tests/game", // Swift 6.3 on Windows stops on its own check of the code it made for this long file, so that check is off here.
+            swiftSettings: web + [.unsafeFlags(["-Xfrontend", "-sil-verify-none"], .when(platforms: [.windows]))]),
         // Draws a made-up scene with most of the game's shaders. The same file runs on a Mac, to compare the pictures.
         .executableTarget(name: "GraphicsTest", dependencies: ["simd", "Metal"], path: "Tests/graphics"),
     ],

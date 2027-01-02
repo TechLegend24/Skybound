@@ -124,3 +124,9 @@ jobs:
         run: |
           $t = Measure-Command { .build\release\CoreTests.exe | Out-Host; $script:code = $LASTEXITCODE }
           "took $($t.TotalSeconds) s"; exit $script:code
+      - name: Game checks
+        timeout-minutes: 5
+        shell: pwsh
+        # The game reads its shaders and sets up its graphics objects; Windows machines here have no Vulkan driver.
+        if: ${{ false }}
+        run: .build\release\GameTests.exe Tests\sample\tester
