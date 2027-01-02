@@ -17,6 +17,8 @@ game.pick.race = true // an ordinary start asks the network for a runway first
 game.startFlight()
 let started = Date()
 while game.mode == .loading && Date().timeIntervalSince(started) < 60 { _ = renderer.render(step(), width: w, height: h, to: target, wait: true) }
+// With no maps to be had the game says so and stops. The aircraft is placed, which is enough to draw from.
+if game.mode == .error { print("== \(game.panel.text)"); game.mode = .fly; game.showPanel = false }
 for view in 1...2 {
     game.view = view
     var scene = step()
