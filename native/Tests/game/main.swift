@@ -55,7 +55,9 @@ do {
     Logbook.write([t, t], dir); let back = Logbook.read(dir), sum = Logbook.totals(back)
     check("the logbook is kept", back.count == 2 && back[0].path == t.path && back[0].score == 91, back.count)
     check("and totalled", sum.flights == 2 && sum.landings == 4 && sum.airports == 2 && sum.best == 91, (sum.flights, sum.landings, sum.airports))
+#if canImport(SwiftUI)
     check("the near side of the globe shows", BallView.project(SIMD2(10, 0), SIMD2(10, 0)).map { length($0) < 1e-9 } == true && BallView.project(SIMD2(190, 0), SIMD2(10, 0)) == nil)
+#endif
 
     var s = SavedFlight(near: "Sydney", pick: Pick(), pos: [1, 2, 3], f: [1, 0, 0], u: [0, 1, 0], vel: [4, 5, 6]); s.fuel = 0.4
     s.route = .init(id: "route", name: "A to B", brief: "", aircraft: "jet", light: "midday", sky: "clear", wind: "calm", stops: [.init(name: "B", lon: 1, lat: 2, near: 4000)], from: nil, length: 1000, next: 0, time: 60, helped: false)
