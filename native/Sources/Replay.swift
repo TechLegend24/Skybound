@@ -1,7 +1,11 @@
 // Watching the last few minutes again, and taking pictures with the flight stopped.
 import AppKit
 import Metal
+#if canImport(SwiftUI)
 import SwiftUI
+#else
+import Combine // the menus below are Apple-only
+#endif
 import simd
 
 /// The last three minutes of a flight, twenty times a second.
@@ -189,6 +193,7 @@ extension Game {
     }
 }
 
+#if canImport(SwiftUI)
 /// The controls along the bottom during a replay or a photo.
 struct ShowingView: View {
     @ObservedObject var game: Game
@@ -233,3 +238,4 @@ struct ShowingView: View {
     }
     static func clock(_ t: Double) -> String { let s = max(0, Int(t)); return String(format: "%d:%02d", s / 60, s % 60) }
 }
+#endif

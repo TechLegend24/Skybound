@@ -311,3 +311,19 @@ public final class CGContext {
         if !grey { p[3] = UInt8(max(0, min(1, k + under * (1 - k))) * 255 + 0.5) }
     }
 }
+
+// Text. Until a font is chosen, a line takes up its room but draws nothing.
+public typealias CFData = Data
+public typealias CFURL = URL
+public typealias CFString = String
+public typealias CFDictionary = [AnyHashable: Any]
+public func CFDataGetBytePtr(_ d: CFData) -> UnsafePointer<UInt8>? {
+    d.withUnsafeBytes { let p = UnsafeMutablePointer<UInt8>.allocate(capacity: $0.count); p.initialize(from: $0.bindMemory(to: UInt8.self).baseAddress!, count: $0.count); return UnsafePointer(p) }
+}
+public final class CGDataProvider { public let data: CFData?; public init?(data: CFData) { self.data = data } }
+extension CGImage {
+    public var bitsPerComponent: Int { 8 }
+    public var bitsPerPixel: Int { channels * 8 }
+    public var bytesPerRow: Int { width * channels }
+    public var dataProvider: CGDataProvider? { CGDataProvider(data: Data(pixels)) }
+}

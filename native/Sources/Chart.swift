@@ -1,6 +1,10 @@
 // The airport layout: a plan of the field from above, to choose the runway to start on.
 import Foundation
+#if canImport(SwiftUI)
 import SwiftUI
+#else
+import Combine // the menus below are Apple-only
+#endif
 import simd
 
 struct AirportChart {
@@ -73,6 +77,7 @@ extension Game {
     }
 }
 
+#if canImport(SwiftUI)
 /// The part of the world the plan shows, in the same projection as the satellite picture behind it.
 private struct Frame {
     var u = 0.0, v = 0.0, scale = 1.0, size = CGSize.zero, metre = 0.0 // the middle, points per unit of the map, points per metre
@@ -186,3 +191,4 @@ struct ChartView: View {
         }.buttonStyle(.plain)
     }
 }
+#endif

@@ -1,6 +1,10 @@
 // Plans a flight between two airports anywhere, with places to pass on the way.
 import Foundation
+#if canImport(SwiftUI)
 import SwiftUI
+#else
+import Combine // the menus below are Apple-only
+#endif
 import simd
 
 /// Distances and directions along the shortest way over the globe.
@@ -211,6 +215,7 @@ final class Planner: ObservableObject {
     }
 }
 
+#if canImport(SwiftUI)
 /// A flat map of the whole way, made of the same satellite pictures.
 struct RouteMap: View {
     let line: [SIMD2<Double>], stops: [(at: SIMD2<Double>, name: String)]
@@ -329,3 +334,4 @@ struct PlannerView: View {
         return short + "\(game.distance(d)), about \(Game.span(t)) at \(game.height(c.alt)). You take off and land. In between, let the autopilot fly and press \(game.control("X", "D-pad up")) to fast-forward, or \(game.control("J", "D-pad down")) to skip ahead to the approach."
     }
 }
+#endif

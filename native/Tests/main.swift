@@ -1,3 +1,6 @@
+#if canImport(Skybound)
+@testable import Skybound // on Linux and Windows the game is built as a library
+#endif
 import Foundation
 import simd
 var l = Local(); l.up = D3(0, 0, 1); l.north = D3(0, 1, 0); l.east = D3(1, 0, 0)

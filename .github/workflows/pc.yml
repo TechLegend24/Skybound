@@ -77,6 +77,9 @@ jobs:
       - name: Core tests
         shell: bash
         run: time .build/release/CoreTests
+      - name: Game checks
+        timeout-minutes: 5
+        run: .build/release/GameTests Tests/sample/tester
   windows:
     strategy:
       fail-fast: false

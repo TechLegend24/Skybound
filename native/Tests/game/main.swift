@@ -1,4 +1,7 @@
 // Checks for missions, routes, moving parts and the FlightGear reader. Give it the folder that holds the sample aircraft.
+#if canImport(Skybound)
+@testable import Skybound // on Linux and Windows the game is built as a library
+#endif
 import Foundation
 import Metal
 import simd
@@ -278,7 +281,9 @@ do { // every letter of the on-screen writing is there, however sharp the screen
     for (t, ok) in [("192.168.1.20", true), (" 10.0.0.5:5000 ", true), ("air.local", true), ("air.local:47474", true), ("[fd00::1]:47474", true), ("fe80::1", true), ("", false), ("192.168.1", false), ("300.1.1.1", false), ("10.0.0.5:99999", false), ("10.0.0.5:", false), ("a b", false), ("[fd00::1", false), ("http://x", false), ("..", false)] { check("address '\(t)'", (Friends.address(t) != nil) == ok) }
     check("the port can be left out", Friends.address("10.0.0.5")?.port == Friends.home && Friends.address("10.0.0.5:5000")?.port == 5000)
     do { var w = Word(); w.id = "abcd1234"; w.name = String(repeating: "W", count: 16); w.at = String(repeating: "W", count: 40); w.deaf = (0..<8).map { "abcdef0\($0)" }; w.state = "fly"; w.p = [-6378137.123456789, 1234567.123456789, -2345678.123456789]; w.m = [-123.123456789012, 123.123456789012, 1.1234567890123]; w.f = [-0.123456789012345, 0.123456789012345, 0.98]; w.u = w.f; w.sun = w.f; check("the longest message still fits, and tells who is not heard", Word.most > w.packed().count && String(data: w.packed(), encoding: .utf8)!.contains("deaf"), w.packed().count) }
+#if !canImport(Skybound)
     pretendRouters()
+#endif
     check("nor is playing over the internet on", !handy.wideOn)
     check("multiplayer is off until asked for", !Options().multi && !handy.friends.on)
 }
@@ -490,6 +495,7 @@ do { // a company is named only when its pictures are on screen
 }
 print("\(count - failed)/\(count) passed"); exit(failed == 0 ? 0 : 1)
 
+#if !canImport(Skybound) // internet play is not in the Linux and Windows version
 /// Players behind routers of different kinds, on a pretend internet that loses one message in twenty and takes 40 ms.
 func pretendRouters() {
     enum Kind { case open, home, strict } // home: lets in only those it has called. strict: also shows each of them a different port
@@ -568,4 +574,5 @@ func pretendRouters() {
     check("an old message sent again moves nobody", a.peers["carol1"]?.spot == at)
     check("a router's page is read", Door.part("LOCATION: http://10.0.0.1:5000/d.xml\r\n", "(?im)^location:\\s*http://(\\S+)") == "10.0.0.1:5000/d.xml" && Door.split("10.0.0.1:5000/d.xml").map { $0.0.port == 5000 && $0.1 == "/d.xml" } == true && Door.split("evil.example/x") == nil)
 }
+#endif
 struct Seed: RandomNumberGenerator { var s: UInt64; mutating func next() -> UInt64 { s = s &* 6364136223846793005 &+ 1442695040888963407; return (s ^ s >> 29) &* 0x94D0_49BB_1331_11EB } }

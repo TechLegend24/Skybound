@@ -1,6 +1,10 @@
 // The logbook: every flight flown, its totals, and the routes drawn on a globe.
 import AppKit
+#if canImport(SwiftUI)
 import SwiftUI
+#else
+import Combine // the menus below are Apple-only
+#endif
 import simd
 
 /// One flight in the book.
@@ -90,6 +94,7 @@ enum Logbook {
     }
 }
 
+#if canImport(SwiftUI)
 /// The Earth seen from far off, turned so that `centre` faces you.
 struct BallView: View {
     let trips: [Trip], chosen: UUID?
@@ -211,3 +216,4 @@ struct LogbookView: View {
         }.buttonStyle(.plain)
     }
 }
+#endif
