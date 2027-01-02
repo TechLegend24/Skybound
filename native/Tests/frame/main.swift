@@ -13,6 +13,7 @@ let (w, h) = (1280, 800)
 let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: w, height: h, mipmapped: false); d.usage = [.renderTarget, .shaderRead]
 let target = renderer.device.makeTexture(descriptor: d)!
 func step() -> Scene { let s = game.frame(1.0 / 60); RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.005)); return s }
+game.pick.race = true // an ordinary start asks the network for a runway first
 game.startFlight()
 let started = Date()
 while game.mode == .loading && Date().timeIntervalSince(started) < 60 { _ = renderer.render(step(), width: w, height: h, to: target, wait: true) }
@@ -28,7 +29,7 @@ for view in 1...2 {
     var ppm = Data("P6\n\(w) \(h)\n255\n".utf8), colours = Set<Int>()
     for i in 0..<w * h { ppm.append(p[i * 4 + 2]); ppm.append(p[i * 4 + 1]); ppm.append(p[i * 4]); colours.insert(Int(p[i * 4]) << 16 | Int(p[i * 4 + 1]) << 8 | Int(p[i * 4 + 2])) }
     try! ppm.write(to: out.appendingPathComponent("frame\(view).ppm"))
-    print("== view \(view): mode \(game.mode), \(colours.count) colours")
+    print("== view \(view): mode \(game.mode), \(colours.count) colours \(game.mode == .error ? game.panel?.text ?? "" : "")")
     if cb.error != nil || game.mode != .fly || colours.count < 100 { print("FAIL: no real picture"); exit(1) }
 }
 exit(0)
