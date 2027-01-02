@@ -2,6 +2,10 @@
 // Builds Skybound for Linux and Windows from the same files as the Mac version, which is still built by build.sh or Xcode.
 // Modules in PC/ carry the names of Apple's own, with the small part of them the game uses, so the game's files stay shared.
 import PackageDescription
+import Foundation
+
+// The window needs SDL 3 built first; pc.yml says how, and names the folder here.
+let sdl = ProcessInfo.processInfo.environment["SKYBOUND_SDL"]
 
 // Everything but the menus and what only Apple's systems run. The rest is shared with the Mac, iPhone and iPad.
 let apple = ["main", "UI", "Bench", "Internet", "Photoreal"].map { "Sources/\($0).swift" }
@@ -46,3 +50,13 @@ let package = Package(
     ],
     swiftLanguageVersions: [.v5], cxxLanguageStandard: .cxx17
 )
+
+if let sdl {
+    package.targets += [
+        .systemLibrary(name: "CSDL3", path: "PC/CSDL3"),
+        .executableTarget(name: "SkyboundApp", dependencies: ["Skybound", "CSDL3", "skygpu"] + stand.map { .byName(name: $0) }, path: "PC/App",
+            swiftSettings: web + [.unsafeFlags(["-Xcc", "-I\(sdl)/include"])],
+            linkerSettings: [.unsafeFlags(["-L\(sdl)/lib"]), .linkedLibrary("SDL3"),
+                             .unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "$ORIGIN"], .when(platforms: [.linux]))]),
+    ]
+}

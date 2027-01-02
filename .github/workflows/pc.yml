@@ -75,7 +75,7 @@ jobs:
     name: Linux ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     container: swift:6.3.3-noble@sha256:d537278870c89bf370127584b7953f11885b9255b64970e681f7473a7cebfbc6
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with: { persist-credentials: false }
@@ -85,6 +85,15 @@ jobs:
         with: { name: shaders, path: native/out }
       - name: Install a graphics driver that needs no graphics chip
         run: apt-get update -q && apt-get install -yq --no-install-recommends mesa-vulkan-drivers libvulkan1 libpng-dev libturbojpeg0-dev
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with: { repository: libsdl-org/SDL, ref: 4efb4a0d95e8187a77f2574d197e6843e483c5bf, path: native/sdl-source, persist-credentials: false } # release-3.4.22
+      - name: Build SDL 3
+        run: |
+          apt-get install -yq --no-install-recommends cmake ninja-build pkg-config libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxfixes-dev libxss-dev libxtst-dev \
+            libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev libegl1-mesa-dev libpulse-dev libasound2-dev libpipewire-0.3-dev libudev-dev libdbus-1-dev \
+            libcurl4-openssl-dev libxml2-dev xvfb xauth vulkan-validationlayers > /dev/null
+          cmake -S sdl-source -B sdl-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSDL_STATIC=OFF -DSDL_TEST_LIBRARY=OFF -DCMAKE_INSTALL_LIBDIR=lib > /dev/null
+          cmake --build sdl-build > /dev/null && cmake --install sdl-build --prefix "$PWD/sdl" > /dev/null
       - name: Build
         run: swift build -c release
       - name: Core tests
@@ -94,6 +103,28 @@ jobs:
         timeout-minutes: 5
         env: { SKYBOUND_SHADERS: out }
         run: .build/release/GameTests Tests/sample/tester
+      - name: Package the game with what it needs
+        shell: bash
+        env: { SKYBOUND_SDL: sdl }
+        run: |
+          export SKYBOUND_SDL="$PWD/sdl"
+          swift build -c release --product SkyboundApp --static-swift-stdlib 2>&1 | grep -E 'error|Build' | tail -30
+          d=package/Skybound; mkdir -p $d/Shaders $d/Resources
+          cp .build/release/SkyboundApp $d/skybound; cp -P sdl/lib/libSDL3.so.0* $d/; cp out/shaders.json out/*.spv $d/Shaders/
+          cp Resources/*.glb Resources/*.png Resources/Shaders.metal $d/Resources/
+          cp PC/package/README.txt PC/THIRD-PARTY.md ../LEGAL.md ../SOURCES.md $d/; cp sdl-source/LICENSE.txt $d/SDL-LICENSE.txt
+      - name: Open a window on a screen that is not there, with the network shut off
+        shell: bash
+        timeout-minutes: 5
+        env: { SKYBOUND_CHECK: 1 }
+        run: |
+          set -o pipefail
+          https_proxy=http://127.0.0.1:9 http_proxy=http://127.0.0.1:9 xvfb-run -a -s '-screen 0 1280x800x24' package/Skybound/skybound --start --frames 120 2>&1 | tee window | tail -c 20000
+          grep -q '== drew' window; if grep -qi 'validation error\|VUID' window; then echo "== Vulkan found misuse"; exit 1; fi
+          tar -C package -czf skybound-linux-${{ matrix.name }}.tar.gz Skybound
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: { name: "skybound-linux-${{ matrix.name }}", path: "native/skybound-linux-${{ matrix.name }}.tar.gz", retention-days: 7 }
+
   windows:
     strategy:
       fail-fast: false
@@ -103,7 +134,7 @@ jobs:
           - { name: arm64, os: windows-11-arm, kit: windows10-arm64, suffix: "-arm64" }
     name: Windows ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with: { persist-credentials: false }
@@ -124,6 +155,14 @@ jobs:
           foreach ($s in "Machine", "User") { foreach ($v in [Environment]::GetEnvironmentVariables($s).GetEnumerator()) {
             if ($v.Key -eq "Path") { $v.Value -split ";" | Where-Object { $_ -like "*Swift*" } | Out-File -Append -Encoding utf8 $env:GITHUB_PATH }
             elseif ($v.Key -eq "SDKROOT") { "SDKROOT=$($v.Value)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV } } }
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with: { repository: libsdl-org/SDL, ref: 4efb4a0d95e8187a77f2574d197e6843e483c5bf, path: native/sdl-source, persist-credentials: false } # release-3.4.22
+      - name: Build SDL 3
+        shell: pwsh
+        run: |
+          cmake -S sdl-source -B sdl-build -DSDL_STATIC=OFF -DSDL_TEST_LIBRARY=OFF -DCMAKE_INSTALL_LIBDIR=lib | Out-Null
+          cmake --build sdl-build --config Release | Select-String -Pattern "error" ; cmake --install sdl-build --config Release --prefix "$PWD\sdl" | Out-Null
+          "SKYBOUND_SDL=$PWD\sdl" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
       - name: Build
         shell: pwsh
         run: swift --version; swift build -c release

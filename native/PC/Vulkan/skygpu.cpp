@@ -36,7 +36,10 @@
     X(CmdSetViewport) X(CmdSetScissor) X(CmdSetCullMode) X(CmdSetFrontFace) X(CmdSetPrimitiveTopology) X(CmdSetDepthTestEnable) X(CmdSetDepthWriteEnable) X(CmdSetDepthCompareOp) \
     X(CmdDraw) X(CmdDrawIndexed) X(CmdBindIndexBuffer) X(CmdDispatch) X(CmdCopyBufferToImage) X(CmdCopyImage) X(CmdCopyImageToBuffer) X(CmdBlitImage) \
     X(CreateQueryPool) X(CmdResetQueryPool) X(CmdWriteTimestamp2) X(GetQueryPoolResults)
+#define SCREEN_CALLS(X) X(DestroySurfaceKHR) X(GetPhysicalDeviceSurfaceSupportKHR) X(GetPhysicalDeviceSurfaceCapabilitiesKHR) X(GetPhysicalDeviceSurfaceFormatsKHR)
+#define SWAP_CALLS(X) X(CreateSwapchainKHR) X(DestroySwapchainKHR) X(GetSwapchainImagesKHR) X(AcquireNextImageKHR) X(QueuePresentKHR) X(CreateSemaphore) X(DeviceWaitIdle)
 #define X(n) static PFN_vk##n vk##n;
+SCREEN_CALLS(X) SWAP_CALLS(X)
 INSTANCE_CALLS(X) DEVICE_CALLS(X)
 #undef X
 
@@ -45,6 +48,8 @@ VkInstance instance; VkPhysicalDevice chip; VkDevice device; VkQueue queue; uint
 VkPhysicalDeviceProperties2 about{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2}; VkPhysicalDeviceMemoryProperties kinds;
 bool clamps, steep_ok; std::mutex queue_lock;
 
+std::vector<const char *> wanted; uint64_t (*make_surface)(void *, void *); void *surface_user; VkSurfaceKHR surface;
+struct Screen { VkSwapchainKHR chain = VK_NULL_HANDLE; VkFormat format = VK_FORMAT_B8G8R8A8_UNORM; VkColorSpaceKHR space{}; VkExtent2D size{}; int asked_w = 0, asked_h = 0; std::vector<VkImage> images; std::vector<VkSemaphore> done; bool stale = true; } screen;
 void say(char *why, size_t room, const char *form, ...) { va_list a; va_start(a, form); vsnprintf(why, room, form, a); va_end(a); }
 VkFormat form(int f) {
     static const VkFormat all[] = {VK_FORMAT_UNDEFINED, VK_FORMAT_R8_UNORM, VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_R8G8B8A8_SRGB, VK_FORMAT_B8G8R8A8_UNORM, VK_FORMAT_R16G16_SFLOAT, VK_FORMAT_R16G16B16A16_SFLOAT,
@@ -123,9 +128,12 @@ struct Barriers {
 struct sky_list {
     VkCommandPool pool; VkCommandBuffer head, body; VkFence fence; VkQueryPool clock; bool sent = false; uint64_t number = 0;
     sky_pipeline *now = nullptr, *bound = nullptr; bool clamp = false, clamp_bound = false, strip_bound = false, topology_known = false; Bound state[2][2][SLOTS]; // by stage, then buffers and pictures
+    VkSemaphore got = VK_NULL_HANDLE; int shown = -1; // the window's picture this list draws to, if any
     std::vector<Chunk> bytes; std::vector<sky_buffer *> staging; std::vector<sky_target> colors; sky_target depth; bool has_depth = false; std::vector<sky_texture *> written;
     void fresh() { now = bound = nullptr; clamp = clamp_bound = topology_known = false; for (auto &s : state) for (auto &k : s) for (auto &b : k) b = Bound(); }
 };
+
+void sky_window(const char *const *needed, int count, uint64_t (*make)(void *, void *), void *user) { wanted.assign(needed, needed + count); make_surface = make; surface_user = user; }
 
 const char *sky_name(void) { return about.properties.deviceName; }
 
@@ -141,10 +149,13 @@ bool sky_open(char *why, size_t room) {
     VkApplicationInfo app{VK_STRUCTURE_TYPE_APPLICATION_INFO}; app.pApplicationName = "Skybound"; app.apiVersion = VK_API_VERSION_1_3;
     VkInstanceCreateInfo ic{VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO}; ic.pApplicationInfo = &app;
     const char *check = "VK_LAYER_KHRONOS_validation"; if (getenv("SKYBOUND_CHECK")) { ic.enabledLayerCount = 1; ic.ppEnabledLayerNames = &check; } // reports misuse on the terminal
+    ic.enabledExtensionCount = (uint32_t)wanted.size(); ic.ppEnabledExtensionNames = wanted.data();
     VkResult made = make(&ic, nullptr, &instance); if (made) { say(why, room, "Vulkan would not start (%d).", made); return false; }
 #define X(n) vk##n = (PFN_vk##n)first(instance, "vk" #n);
     INSTANCE_CALLS(X)
+    if (make_surface) { SCREEN_CALLS(X) }
 #undef X
+    if (make_surface) { surface = (VkSurfaceKHR)make_surface(instance, surface_user); if (!surface) { say(why, room, "The window could not be prepared for drawing."); return false; } }
     uint32_t n = 0; vkEnumeratePhysicalDevices(instance, &n, nullptr); std::vector<VkPhysicalDevice> all(n); vkEnumeratePhysicalDevices(instance, &n, all.data());
     int best = -1; std::string lacks = "no graphics chip was found";
     for (auto c : all) {
@@ -156,6 +167,7 @@ bool sky_open(char *why, size_t room) {
         if (!f12.scalarBlockLayout || !f12.storageBuffer8BitAccess || !f12.shaderInt8 || !f.features.textureCompressionBC) { lacks = name + " lacks a feature the game needs"; continue; }
         uint32_t q = 0; vkGetPhysicalDeviceQueueFamilyProperties(c, &q, nullptr); std::vector<VkQueueFamilyProperties> fam(q); vkGetPhysicalDeviceQueueFamilyProperties(c, &q, fam.data());
         uint32_t i = 0; while (i < q && (fam[i].queueFlags & (VK_QUEUE_GRAPHICS_BIT | VK_QUEUE_COMPUTE_BIT)) != (VK_QUEUE_GRAPHICS_BIT | VK_QUEUE_COMPUTE_BIT)) i++; if (i == q) continue;
+        if (surface) { VkBool32 shows = VK_FALSE; vkGetPhysicalDeviceSurfaceSupportKHR(c, i, surface, &shows); if (!shows) { lacks = name + " cannot draw to this window"; continue; } }
         int score = p.properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU ? 3 : p.properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU ? 2 : p.properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_VIRTUAL_GPU ? 1 : 0;
         if (score > best) { best = score; chip = c; family = i; about = p; about.pNext = nullptr; clamps = f.features.depthClamp; steep_ok = f.features.samplerAnisotropy; }
     }
@@ -167,10 +179,11 @@ bool sky_open(char *why, size_t room) {
     VkPhysicalDeviceFeatures2 f{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, &f12}; f.features.textureCompressionBC = VK_TRUE; f.features.depthClamp = clamps; f.features.samplerAnisotropy = steep_ok; 
     VkPhysicalDeviceFeatures2 has{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2}; vkGetPhysicalDeviceFeatures2(chip, &has); f.features.alphaToOne = has.features.alphaToOne;
     f.features.shaderStorageImageWriteWithoutFormat = VK_TRUE; f.features.independentBlend = has.features.independentBlend;
-    const char *ext[] = {VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME}; VkDeviceCreateInfo dc{VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, &f}; dc.queueCreateInfoCount = 1; dc.pQueueCreateInfos = &qc; dc.enabledExtensionCount = 1; dc.ppEnabledExtensionNames = ext;
+    const char *ext[] = {VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME, VK_KHR_SWAPCHAIN_EXTENSION_NAME}; VkDeviceCreateInfo dc{VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, &f}; dc.queueCreateInfoCount = 1; dc.pQueueCreateInfos = &qc; dc.enabledExtensionCount = surface ? 2 : 1; dc.ppEnabledExtensionNames = ext;
     made = vkCreateDevice(chip, &dc, nullptr, &device); if (made) { device = VK_NULL_HANDLE; say(why, room, "%s would not start (%d).", sky_name(), made); return false; }
 #define X(n) vk##n = (PFN_vk##n)vkGetDeviceProcAddr(device, "vk" #n); if (!vk##n) { say(why, room, "The graphics driver lacks vk" #n "."); return false; }
     DEVICE_CALLS(X)
+    if (surface) { SWAP_CALLS(X) }
 #undef X
     vkGetDeviceQueue(device, family, 0, &queue);
     VkPipelineCacheCreateInfo pc{VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO}; vkCreatePipelineCache(device, &pc, nullptr, &cache);
@@ -307,6 +320,54 @@ sky_list *sky_list_begin(void) {
     }
     l->sent = false; l->fresh(); VkCommandBufferBeginInfo b{VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO}; b.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT; vkBeginCommandBuffer(l->body, &b); return l;
 }
+// ---- the window -----------------------------------------------------------------------
+namespace {
+bool rebuild(int w, int h) {
+    std::lock_guard<std::mutex> one(queue_lock); vkDeviceWaitIdle(device);
+    VkSurfaceCapabilitiesKHR can; if (vkGetPhysicalDeviceSurfaceCapabilitiesKHR(chip, surface, &can)) return false;
+    VkExtent2D size = can.currentExtent;
+    if (size.width == 0xffffffff) size = {std::clamp((uint32_t)w, can.minImageExtent.width, can.maxImageExtent.width), std::clamp((uint32_t)h, can.minImageExtent.height, can.maxImageExtent.height)};
+    if (!size.width || !size.height || !(can.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_DST_BIT)) return false;
+    uint32_t n = 0; vkGetPhysicalDeviceSurfaceFormatsKHR(chip, surface, &n, nullptr); std::vector<VkSurfaceFormatKHR> all(n); vkGetPhysicalDeviceSurfaceFormatsKHR(chip, surface, &n, all.data()); if (all.empty()) return false;
+    VkSurfaceFormatKHR pick = all[0]; for (auto &f : all) if (f.format == VK_FORMAT_B8G8R8A8_UNORM && f.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) pick = f;
+    VkSwapchainCreateInfoKHR c{VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR}; c.surface = surface; c.minImageCount = can.maxImageCount ? std::min(can.minImageCount + 1, can.maxImageCount) : can.minImageCount + 1;
+    c.imageFormat = pick.format; c.imageColorSpace = pick.colorSpace; c.imageExtent = size; c.imageArrayLayers = 1; c.imageUsage = VK_IMAGE_USAGE_TRANSFER_DST_BIT; c.preTransform = can.currentTransform;
+    c.compositeAlpha = (can.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR) ? VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR : VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR;
+    c.presentMode = VK_PRESENT_MODE_FIFO_KHR; c.clipped = VK_TRUE; c.oldSwapchain = screen.chain; // in step with the screen, which every driver offers
+    VkSwapchainKHR next; if (vkCreateSwapchainKHR(device, &c, nullptr, &next)) return false;
+    if (screen.chain) vkDestroySwapchainKHR(device, screen.chain, nullptr);
+    screen.chain = next; screen.size = size; screen.asked_w = w; screen.asked_h = h; screen.stale = false;
+    uint32_t m = 0; vkGetSwapchainImagesKHR(device, next, &m, nullptr); screen.images.resize(m); vkGetSwapchainImagesKHR(device, next, &m, screen.images.data());
+    VkSemaphoreCreateInfo s{VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO}; while (screen.done.size() < m) { VkSemaphore x; if (vkCreateSemaphore(device, &s, nullptr, &x)) return false; screen.done.push_back(x); }
+    return true;
+}
+void move(VkCommandBuffer c, VkImage image, VkImageLayout from, VkImageLayout to, VkPipelineStageFlags2 s0, VkAccessFlags2 a0, VkPipelineStageFlags2 s1, VkAccessFlags2 a1) {
+    VkImageMemoryBarrier2 b{VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2}; b.srcStageMask = s0; b.srcAccessMask = a0; b.dstStageMask = s1; b.dstAccessMask = a1; b.oldLayout = from; b.newLayout = to;
+    b.srcQueueFamilyIndex = b.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED; b.image = image; b.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
+    VkDependencyInfo d{VK_STRUCTURE_TYPE_DEPENDENCY_INFO}; d.imageMemoryBarrierCount = 1; d.pImageMemoryBarriers = &b; vkCmdPipelineBarrier2(c, &d);
+}
+} // namespace
+
+void sky_present(sky_list *l, sky_texture *from, int width, int height) {
+    if (!surface || l->shown >= 0) return;
+    if (!l->got) { VkSemaphoreCreateInfo s{VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO}; if (vkCreateSemaphore(device, &s, nullptr, &l->got)) return; }
+    uint32_t i = 0; VkResult r = VK_ERROR_OUT_OF_DATE_KHR;
+    for (int again = 0; again < 2 && r == VK_ERROR_OUT_OF_DATE_KHR; again++) {
+        if ((screen.stale || width != screen.asked_w || height != screen.asked_h) && !rebuild(width, height)) return;
+        r = vkAcquireNextImageKHR(device, screen.chain, UINT64_MAX, l->got, VK_NULL_HANDLE, &i);
+        if (r == VK_ERROR_OUT_OF_DATE_KHR) screen.stale = true;
+    }
+    if (r != VK_SUCCESS && r != VK_SUBOPTIMAL_KHR) return;
+    const VkPipelineStageFlags2 T = VK_PIPELINE_STAGE_2_TRANSFER_BIT, ALL = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+    move(l->body, from->image, REST, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, ALL, VK_ACCESS_2_MEMORY_WRITE_BIT, T, VK_ACCESS_2_TRANSFER_READ_BIT);
+    move(l->body, screen.images[i], UNKNOWN, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, T, 0, T, VK_ACCESS_2_TRANSFER_WRITE_BIT);
+    VkImageBlit b{}; b.srcSubresource = b.dstSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}; b.srcOffsets[1] = {from->width, from->height, 1}; b.dstOffsets[1] = {(int)screen.size.width, (int)screen.size.height, 1};
+    vkCmdBlitImage(l->body, from->image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, screen.images[i], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &b, VK_FILTER_LINEAR);
+    move(l->body, screen.images[i], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, T, VK_ACCESS_2_TRANSFER_WRITE_BIT, ALL, 0);
+    move(l->body, from->image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, REST, T, 0, ALL, VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT);
+    l->shown = (int)i;
+}
+
 bool sky_list_commit(sky_list *l) {
     VkMemoryBarrier2 m{VK_STRUCTURE_TYPE_MEMORY_BARRIER_2}; m.srcStageMask = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT | VK_PIPELINE_STAGE_2_TRANSFER_BIT; m.srcAccessMask = VK_ACCESS_2_SHADER_WRITE_BIT | VK_ACCESS_2_TRANSFER_WRITE_BIT; m.dstStageMask = VK_PIPELINE_STAGE_2_HOST_BIT; m.dstAccessMask = VK_ACCESS_2_HOST_READ_BIT;
     VkDependencyInfo d{VK_STRUCTURE_TYPE_DEPENDENCY_INFO}; d.memoryBarrierCount = 1; d.pMemoryBarriers = &m; vkCmdPipelineBarrier2(l->body, &d); vkCmdWriteTimestamp2(l->body, VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT, l->clock, 1); if (vkEndCommandBuffer(l->body)) return false;
@@ -318,7 +379,15 @@ bool sky_list_commit(sky_list *l) {
     const VkPipelineStageFlags2 T = VK_PIPELINE_STAGE_2_TRANSFER_BIT; for (auto &s : seen) { before.add(s.first, s.second ? UNKNOWN : REST, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, READERS, 0, T, VK_ACCESS_2_TRANSFER_WRITE_BIT); after.add(s.first, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, REST, T, VK_ACCESS_2_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT, VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT); }
     before.go(l->head); for (auto &x : w) if (x.from) { vkCmdCopyBufferToImage(l->head, x.from->buffer, x.to->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &x.where); l->staging.push_back(x.from); } after.go(l->head); vkEndCommandBuffer(l->head);
     VkCommandBufferSubmitInfo c[2]{}; c[0].sType = c[1].sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO; c[0].commandBuffer = l->head; c[1].commandBuffer = l->body;
-    VkSubmitInfo2 s{VK_STRUCTURE_TYPE_SUBMIT_INFO_2}; s.commandBufferInfoCount = 2; s.pCommandBufferInfos = c; l->sent = !vkQueueSubmit2(queue, 1, &s, l->fence); return l->sent;
+    VkSubmitInfo2 s{VK_STRUCTURE_TYPE_SUBMIT_INFO_2}; s.commandBufferInfoCount = 2; s.pCommandBufferInfos = c;
+    VkSemaphoreSubmitInfo wait{VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO}, signal{VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO};
+    if (l->shown >= 0) { wait.semaphore = l->got; wait.stageMask = VK_PIPELINE_STAGE_2_TRANSFER_BIT; signal.semaphore = screen.done[l->shown]; signal.stageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT; s.waitSemaphoreInfoCount = s.signalSemaphoreInfoCount = 1; s.pWaitSemaphoreInfos = &wait; s.pSignalSemaphoreInfos = &signal; }
+    l->sent = !vkQueueSubmit2(queue, 1, &s, l->fence);
+    if (l->sent && l->shown >= 0) {
+        uint32_t i = (uint32_t)l->shown; VkPresentInfoKHR p{VK_STRUCTURE_TYPE_PRESENT_INFO_KHR}; p.waitSemaphoreCount = 1; p.pWaitSemaphores = &screen.done[i]; p.swapchainCount = 1; p.pSwapchains = &screen.chain; p.pImageIndices = &i;
+        VkResult r = vkQueuePresentKHR(queue, &p); if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_SUBOPTIMAL_KHR) screen.stale = true;
+    }
+    l->shown = -1; return l->sent;
 }
 bool sky_list_wait(sky_list *l, double *seconds) {
     if (seconds) *seconds = 0; if (!l->sent) return false;

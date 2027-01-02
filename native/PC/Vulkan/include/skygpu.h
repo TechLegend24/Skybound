@@ -14,6 +14,10 @@ typedef struct sky_texture sky_texture;
 typedef struct sky_pipeline sky_pipeline;
 typedef struct sky_list sky_list;
 
+/// To draw to a window, say so before sky_open: what the window system needs of Vulkan, and how to make its surface.
+void sky_window(const char *const *needed, int count, uint64_t (*surface)(void *instance, void *user), void *user);
+/// Puts a picture on the window when the list is handed in, stretched to fit. width, height: the window's, in pixels.
+void sky_present(sky_list *, sky_texture *from, int width, int height);
 /// Finds the best graphics chip. False, with the reason in `why`, if there is none that will do.
 bool sky_open(char *why, size_t room);
 const char *sky_name(void);
