@@ -21,25 +21,27 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with: { persist-credentials: false }
       - name: Install the shader compilers
         run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends glslang-tools spirv-tools
       - name: Translate and compile
         run: python3 PC/shaders.py Resources/Shaders.metal out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with: { name: shaders, path: native/out, retention-days: 7 }
   graphics:
     name: Graphics
     needs: shaders
     runs-on: ubuntu-24.04
-    container: swift:6.3.3-noble
+    container: swift:6.3.3-noble@sha256:d537278870c89bf370127584b7953f11885b9255b64970e681f7473a7cebfbc6
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: { repository: KhronosGroup/Vulkan-Headers, ref: v1.3.296, path: native/PC/Vulkan/headers }
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with: { persist-credentials: false }
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with: { repository: KhronosGroup/Vulkan-Headers, ref: 29f979ee5aa58b7b005f805ea8df7a855c39ff37, path: native/PC/Vulkan/headers, persist-credentials: false } # v1.3.296
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with: { name: shaders, path: native/out }
       - name: Install a graphics driver that needs no graphics chip
         run: apt-get update -q && apt-get install -yq --no-install-recommends mesa-vulkan-drivers libvulkan1 vulkan-validationlayers
@@ -51,7 +53,7 @@ jobs:
         run: |
           set -o pipefail; .build/release/GraphicsTest Resources Sources/Renderer.swift pictures 2>&1 | tee log | head -c 60000
           if grep -qi 'validation error\|VUID' log; then echo "== Vulkan found misuse"; exit 1; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with: { name: pictures, path: native/pictures, retention-days: 7 }
   linux:
@@ -63,12 +65,13 @@ jobs:
           - { name: arm64, os: ubuntu-24.04-arm }
     name: Linux ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
-    container: swift:6.3.3-noble
+    container: swift:6.3.3-noble@sha256:d537278870c89bf370127584b7953f11885b9255b64970e681f7473a7cebfbc6
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: { repository: KhronosGroup/Vulkan-Headers, ref: v1.3.296, path: native/PC/Vulkan/headers }
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with: { persist-credentials: false }
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with: { repository: KhronosGroup/Vulkan-Headers, ref: 29f979ee5aa58b7b005f805ea8df7a855c39ff37, path: native/PC/Vulkan/headers, persist-credentials: false } # v1.3.296
       - name: Build
         run: swift build -c release
       - name: Core tests
@@ -85,14 +88,19 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: { repository: KhronosGroup/Vulkan-Headers, ref: v1.3.296, path: native/PC/Vulkan/headers }
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with: { persist-credentials: false }
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with: { repository: KhronosGroup/Vulkan-Headers, ref: 29f979ee5aa58b7b005f805ea8df7a855c39ff37, path: native/PC/Vulkan/headers, persist-credentials: false } # v1.3.296
       - name: Install Swift
         shell: pwsh
         run: |
           $u = "https://download.swift.org/swift-$env:SWIFT-release/${{ matrix.kit }}/swift-$env:SWIFT-RELEASE/swift-$env:SWIFT-RELEASE-windows10${{ matrix.suffix }}.exe"
           curl.exe -fsSL --retry 3 -o "$env:RUNNER_TEMP\swift.exe" $u
+          # Run it only if Windows finds the signature whole and it is the expected publisher's.
+          $s = Get-AuthenticodeSignature "$env:RUNNER_TEMP\swift.exe"
+          "Signature: $($s.Status), $($s.SignerCertificate.Subject)"
+          if ($s.Status -ne "Valid" -or $s.SignerCertificate.Subject -notmatch '(^|, )O=Apple Inc\.(,|$)') { throw "The Swift installer is not signed as expected" }
           $p = Start-Process -Wait -PassThru "$env:RUNNER_TEMP\swift.exe" -ArgumentList "/quiet", "/norestart"
           if ($p.ExitCode -ne 0 -and $p.ExitCode -ne 3010) { throw "The Swift installer ended with $($p.ExitCode)" }
           # Later steps do not see what an installer set, so hand it on.
