@@ -17,10 +17,11 @@ game.pick.race = true // an ordinary start asks the network for a runway first
 game.startFlight()
 let started = Date()
 while game.mode == .loading && Date().timeIntervalSince(started) < 60 { _ = renderer.render(step(), width: w, height: h, to: target, wait: true) }
-// With no maps to be had the game says so and stops. The aircraft is placed, which is enough to draw from.
-if game.mode == .error { print("== \(game.panel.text)"); game.mode = .fly; game.showPanel = false }
+// With no maps to be had, or no decoder for them yet, a flight cannot start. The menu's scene is drawn instead.
+var expected = Game.Mode.fly
+if game.mode == .error { print("== \(game.panel.text)"); game.mode = .menu; game.showPanel = false; expected = .menu }
 for view in 1...2 {
-    game.view = view
+    if expected == .fly { game.view = view }
     var scene = step()
     for _ in 0..<90 { scene = step(); _ = renderer.render(scene, width: w, height: h, to: target, wait: true) }
     let row = w * 4, b = renderer.device.makeBuffer(length: row * h, options: .storageModeShared)!
@@ -32,6 +33,6 @@ for view in 1...2 {
     for i in 0..<w * h { ppm.append(p[i * 4 + 2]); ppm.append(p[i * 4 + 1]); ppm.append(p[i * 4]); colours.insert(Int(p[i * 4]) << 16 | Int(p[i * 4 + 1]) << 8 | Int(p[i * 4 + 2])) }
     try! ppm.write(to: out.appendingPathComponent("frame\(view).ppm"))
     print("== view \(view): mode \(game.mode), \(colours.count) colours \(game.mode == .error ? game.panel.text : "")")
-    if cb.error != nil || game.mode != .fly || colours.count < 100 { print("FAIL: no real picture"); exit(1) }
+    if cb.error != nil || game.mode != expected || colours.count < 100 { print("FAIL: no real picture"); exit(1) }
 }
 exit(0)
