@@ -29,7 +29,7 @@ for view in 1...2 {
     var ppm = Data("P6\n\(w) \(h)\n255\n".utf8), colours = Set<Int>()
     for i in 0..<w * h { ppm.append(p[i * 4 + 2]); ppm.append(p[i * 4 + 1]); ppm.append(p[i * 4]); colours.insert(Int(p[i * 4]) << 16 | Int(p[i * 4 + 1]) << 8 | Int(p[i * 4 + 2])) }
     try! ppm.write(to: out.appendingPathComponent("frame\(view).ppm"))
-    print("== view \(view): mode \(game.mode), \(colours.count) colours \(game.mode == .error ? game.panel?.text ?? "" : "")")
+    print("== view \(view): mode \(game.mode), \(colours.count) colours \(game.mode == .error ? game.panel.text : "")")
     if cb.error != nil || game.mode != .fly || colours.count < 100 { print("FAIL: no real picture"); exit(1) }
 }
 exit(0)
