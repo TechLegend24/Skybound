@@ -57,6 +57,7 @@ jobs:
         if: always()
         with: { name: pictures, path: native/pictures, retention-days: 7 }
   linux:
+    needs: shaders
     strategy:
       fail-fast: false
       matrix:
@@ -72,6 +73,10 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with: { repository: KhronosGroup/Vulkan-Headers, ref: 29f979ee5aa58b7b005f805ea8df7a855c39ff37, path: native/PC/Vulkan/headers, persist-credentials: false } # v1.3.296
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: { name: shaders, path: native/out }
+      - name: Install a graphics driver that needs no graphics chip
+        run: apt-get update -q && apt-get install -yq --no-install-recommends mesa-vulkan-drivers libvulkan1
       - name: Build
         run: swift build -c release
       - name: Core tests
