@@ -3,9 +3,7 @@
 // Modules in PC/ carry the names of Apple's own, with the small part of them the game uses, so the game's files stay shared.
 import PackageDescription
 
-// The game's files that already build here. The rest join as the modules they need are written.
-let core = ["Aprons", "Autopilot", "Boats", "Challenge", "City", "Coach", "Cockpit", "Compress", "Fetch", "FlightGear", "Geo", "Jump", "Landmarks", "Lights",
-    "Missions", "Monuments", "Orb", "Physics", "Places", "Quest", "Roads", "Saves", "Shapes", "Sights", "Traffic", "Tutorial", "Vapour", "Weather"].map { "Sources/\($0).swift" }
+let core = ["Geo", "Physics", "Shapes", "Compress"].map { "Sources/\($0).swift" }
 
 let package = Package(
     name: "Skybound",
