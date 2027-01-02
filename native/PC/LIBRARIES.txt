@@ -1,0 +1,8 @@
+Libraries inside the skybound program (linked into it):
+  Swift runtime and standard library  Apache-2.0 with Runtime Library Exception  licences/Swift-LICENSE.txt
+  libdispatch and BlocksRuntime       Apache-2.0 with Runtime Library Exception  licences/libdispatch-LICENSE.txt
+  Foundation                          Apache-2.0 with Runtime Library Exception  licences/*Foundation*
+  ICU 76.1, inside Foundation         Unicode License V3                         licences/ICU-LICENSE.txt
+
+Shipped beside it:
+  SDL 3.4.22                          zlib                                       SDL-LICENSE.txt

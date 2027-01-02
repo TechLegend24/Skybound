@@ -9,7 +9,7 @@ Only what is used today is listed. Add a part here, with its notice, when it is 
 | Windows Imaging Component | Reading pictures (Windows) | Part of Windows | Not shipped |
 | [SDL](https://github.com/libsdl-org/SDL) 3.4.22 | Window, keyboard and mouse | zlib | Built from source; its library and licence are shipped |
 | [Vulkan-Headers](https://github.com/KhronosGroup/Vulkan-Headers) v1.3.296 | Talking to the graphics driver | Apache-2.0 or MIT | Fetched when building, compiled in |
-| [Swift](https://github.com/swiftlang/swift) 6.3.3 runtime and Foundation | The language itself | Apache-2.0 with Runtime Library Exception; Foundation brings ICU and others with their own notices | To be shipped with the game |
+| [Swift](https://github.com/swiftlang/swift) 6.3.3 runtime and Foundation | The language itself | Apache-2.0 with Runtime Library Exception; Foundation brings ICU and others with their own notices | Linked into the Linux program; licence texts (also libdispatch, Foundation, ICU 76.1) ship in `licences/`, listed in `LIBRARIES.txt` |
 
 This software is based in part on the work of the Independent JPEG Group.
 

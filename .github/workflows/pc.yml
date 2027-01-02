@@ -112,6 +112,9 @@ jobs:
           cp .build/release/SkyboundApp $d/skybound; cp -P ../sdl/lib/libSDL3.so.0* $d/; cp out/shaders.json out/*.spv $d/Shaders/
           cp Resources/*.glb Resources/*.png Resources/Shaders.metal $d/Resources/
           cp PC/package/README.txt PC/THIRD-PARTY.md ../LEGAL.md ../SOURCES.md $d/; cp ../sdl-source/LICENSE.txt $d/SDL-LICENSE.txt
+          mkdir -p $d/licences
+          grep -v '^#' PC/licences.txt | while read sum name url; do curl -fsSL --proto '=https' -o $d/licences/$name "$url"; echo "$sum  $d/licences/$name" | sha256sum -c -; done
+          { cat PC/LIBRARIES.txt; echo; echo "Taken from the system at run time:"; ldd $d/skybound | awk '{print "  " $1}'; } > $d/LIBRARIES.txt
       - name: Open a window on a screen that is not there, with the network shut off
         shell: bash
         timeout-minutes: 5
