@@ -10,7 +10,7 @@ public enum MTLPixelFormat: UInt32 {
         case .invalid: return (1, 0)
         case .r8Unorm: return (1, 1)
         case .depth16Unorm: return (1, 2)
-        case .rgba8Unorm, .rgba8Unorm_srgb, .bgra8Unorm, .rg16Float, .rg11b10Float, .r32Float, .depth32Float: return (1, 4)
+        case .rgba8Unorm, .rgba8Unorm_srgb, .bgra8Unorm, .rg16Float, .rg11b10Float, .r32Float, .depth32Float, .rgb10a2Unorm: return (1, 4)
         case .rgba16Float: return (1, 8)
         case .bc4_rUnorm: return (4, 8)
         case .bc7_rgbaUnorm, .bc7_rgbaUnorm_srgb: return (4, 16)

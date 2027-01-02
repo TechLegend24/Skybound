@@ -3,6 +3,7 @@
 @_exported import Foundation
 
 public enum CGImageAlphaInfo: UInt32 { case none = 0, premultipliedLast = 1, premultipliedFirst = 2, last = 3, first = 4, noneSkipLast = 5, noneSkipFirst = 6 }
+public struct CGBitmapInfo { public let rawValue: UInt32; public static let byteOrder16Little = CGBitmapInfo(rawValue: 1 << 12), byteOrder32Little = CGBitmapInfo(rawValue: 2 << 12) }
 public enum CGBlendMode: Int32 { case normal, multiply, screen, overlay, darken, lighten }
 public enum CGLineCap: Int32 { case butt, round, square }
 

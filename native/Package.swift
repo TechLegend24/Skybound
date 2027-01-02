@@ -22,7 +22,7 @@ let package = Package(
         .target(name: "MetalKit", dependencies: ["Metal"], path: "PC/MetalKit"),
         .target(name: "MetalFX", dependencies: ["Metal"], path: "PC/MetalFX"),
         .target(name: "Network", path: "PC/Network"),
-        .target(name: "AVFoundation", path: "PC/AVFoundation"),
+        .target(name: "AVFoundation", dependencies: ["simd"], path: "PC/AVFoundation"),
         .target(name: "CoreHaptics", path: "PC/CoreHaptics"),
         .target(name: "GameController", dependencies: ["CoreHaptics"], path: "PC/GameController"),
         // Vulkan, behind a few plain C calls. Its headers come from github.com/KhronosGroup/Vulkan-Headers, see pc.yml.

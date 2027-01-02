@@ -1,6 +1,8 @@
 // Silent for now: the game's own sound making is shared, and will be fed to the computer's sound system from here.
 @_exported import Foundation
-public final class AVAudioFormat { public init?(standardFormatWithSampleRate: Double, channels: UInt32) {} }
+@_exported import simd
+public let noErr: Int32 = 0
+public final class AVAudioFormat { public let sampleRate: Double; public init?(standardFormatWithSampleRate r: Double, channels: UInt32) { sampleRate = r } }
 public struct AudioBuffer { public var mData: UnsafeMutableRawPointer?; public var mDataByteSize: UInt32 }
 public struct AudioBufferList { public var mNumberBuffers: UInt32; public var mBuffers: AudioBuffer }
 public struct UnsafeMutableAudioBufferListPointer: Sequence {

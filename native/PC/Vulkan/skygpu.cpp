@@ -51,7 +51,7 @@ VkFormat form(int f) {
         VK_FORMAT_B10G11R11_UFLOAT_PACK32, VK_FORMAT_R32_SFLOAT, VK_FORMAT_BC4_UNORM_BLOCK, VK_FORMAT_BC7_UNORM_BLOCK, VK_FORMAT_BC7_SRGB_BLOCK, VK_FORMAT_D16_UNORM, VK_FORMAT_D32_SFLOAT, VK_FORMAT_A2B10G10R10_UNORM_PACK32};
     return all[f];
 }
-int block_bytes(int f) { static const int all[] = {0, 1, 4, 4, 4, 4, 8, 4, 4, 8, 16, 16, 2, 4}; return all[f]; }
+int block_bytes(int f) { static const int all[] = {0, 1, 4, 4, 4, 4, 8, 4, 4, 8, 16, 16, 2, 4, 4}; return all[f]; }
 int block_side(int f) { return f >= 9 && f <= 11 ? 4 : 1; }
 bool deep(int f) { return f >= 12; }
 
