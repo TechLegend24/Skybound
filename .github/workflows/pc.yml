@@ -86,16 +86,16 @@ jobs:
       - name: Install a graphics driver that needs no graphics chip
         run: apt-get update -q && apt-get install -yq --no-install-recommends mesa-vulkan-drivers libvulkan1 libpng-dev libturbojpeg0-dev
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-        with: { repository: libsdl-org/SDL, ref: 4efb4a0d95e8187a77f2574d197e6843e483c5bf, path: native/sdl-source, persist-credentials: false } # release-3.4.22
+        with: { repository: libsdl-org/SDL, ref: 4efb4a0d95e8187a77f2574d197e6843e483c5bf, path: sdl-source, persist-credentials: false } # release-3.4.22
       - name: Build SDL 3
         run: |
           apt-get install -yq --no-install-recommends cmake ninja-build pkg-config libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxfixes-dev libxss-dev libxtst-dev \
             libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev libegl1-mesa-dev libpulse-dev libasound2-dev libpipewire-0.3-dev libudev-dev libdbus-1-dev \
             libcurl4-openssl-dev libxml2-dev xvfb xauth vulkan-validationlayers > /dev/null
-          cmake -S sdl-source -B sdl-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSDL_STATIC=OFF -DSDL_TEST_LIBRARY=OFF -DCMAKE_INSTALL_LIBDIR=lib > /dev/null
-          cmake --build sdl-build > /dev/null && cmake --install sdl-build --prefix "$PWD/sdl" > /dev/null
+          cmake -S ../sdl-source -B ../sdl-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSDL_STATIC=OFF -DSDL_TEST_LIBRARY=OFF -DCMAKE_INSTALL_LIBDIR=lib > /dev/null
+          cmake --build ../sdl-build > /dev/null && cmake --install ../sdl-build --prefix "$PWD/../sdl" > /dev/null
       - name: Build
-        run: swift build -c release
+        run: SKYBOUND_SDL="$PWD/../sdl" swift build -c release
       - name: Core tests
         shell: bash
         run: time .build/release/CoreTests
@@ -105,14 +105,13 @@ jobs:
         run: .build/release/GameTests Tests/sample/tester
       - name: Package the game with what it needs
         shell: bash
-        env: { SKYBOUND_SDL: sdl }
         run: |
-          export SKYBOUND_SDL="$PWD/sdl"
+          export SKYBOUND_SDL="$PWD/../sdl"
           swift build -c release --product SkyboundApp --static-swift-stdlib 2>&1 | grep -E 'error|Build' | tail -30
           d=package/Skybound; mkdir -p $d/Shaders $d/Resources
-          cp .build/release/SkyboundApp $d/skybound; cp -P sdl/lib/libSDL3.so.0* $d/; cp out/shaders.json out/*.spv $d/Shaders/
+          cp .build/release/SkyboundApp $d/skybound; cp -P ../sdl/lib/libSDL3.so.0* $d/; cp out/shaders.json out/*.spv $d/Shaders/
           cp Resources/*.glb Resources/*.png Resources/Shaders.metal $d/Resources/
-          cp PC/package/README.txt PC/THIRD-PARTY.md ../LEGAL.md ../SOURCES.md $d/; cp sdl-source/LICENSE.txt $d/SDL-LICENSE.txt
+          cp PC/package/README.txt PC/THIRD-PARTY.md ../LEGAL.md ../SOURCES.md $d/; cp ../sdl-source/LICENSE.txt $d/SDL-LICENSE.txt
       - name: Open a window on a screen that is not there, with the network shut off
         shell: bash
         timeout-minutes: 5
@@ -156,13 +155,13 @@ jobs:
             if ($v.Key -eq "Path") { $v.Value -split ";" | Where-Object { $_ -like "*Swift*" } | Out-File -Append -Encoding utf8 $env:GITHUB_PATH }
             elseif ($v.Key -eq "SDKROOT") { "SDKROOT=$($v.Value)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV } } }
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-        with: { repository: libsdl-org/SDL, ref: 4efb4a0d95e8187a77f2574d197e6843e483c5bf, path: native/sdl-source, persist-credentials: false } # release-3.4.22
+        with: { repository: libsdl-org/SDL, ref: 4efb4a0d95e8187a77f2574d197e6843e483c5bf, path: sdl-source, persist-credentials: false } # release-3.4.22
       - name: Build SDL 3
         shell: pwsh
         run: |
-          cmake -S sdl-source -B sdl-build -DSDL_STATIC=OFF -DSDL_TEST_LIBRARY=OFF -DCMAKE_INSTALL_LIBDIR=lib | Out-Null
-          cmake --build sdl-build --config Release | Select-String -Pattern "error" ; cmake --install sdl-build --config Release --prefix "$PWD\sdl" | Out-Null
-          "SKYBOUND_SDL=$PWD\sdl" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          cmake -S ../sdl-source -B ../sdl-build -DSDL_STATIC=OFF -DSDL_TEST_LIBRARY=OFF -DCMAKE_INSTALL_LIBDIR=lib | Out-Null
+          cmake --build ../sdl-build --config Release | Select-String -Pattern "error" ; cmake --install ../sdl-build --config Release --prefix "$PWD\..\sdl" | Out-Null
+          "SKYBOUND_SDL=$PWD\..\sdl" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
       - name: Build
         shell: pwsh
         run: swift --version; swift build -c release
