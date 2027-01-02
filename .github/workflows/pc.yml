@@ -53,6 +53,14 @@ jobs:
         run: |
           set -o pipefail; .build/release/GraphicsTest Resources Sources/Renderer.swift pictures 2>&1 | tee log | head -c 60000
           if grep -qi 'validation error\|VUID' log; then echo "== Vulkan found misuse"; exit 1; fi
+      - name: Fly and draw with the game's own renderer, map servers shut off
+        timeout-minutes: 10
+        shell: bash
+        env: { SKYBOUND_CHECK: 1, SKYBOUND_SHADERS: out }
+        run: |
+          swift build -c release --product FrameTest
+          set -o pipefail; https_proxy=http://127.0.0.1:9 http_proxy=http://127.0.0.1:9 .build/release/FrameTest pictures 2>&1 | tee frames | head -c 30000
+          if grep -qi 'validation error\|VUID' frames; then echo "== Vulkan found misuse"; exit 1; fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with: { name: pictures, path: native/pictures, retention-days: 7 }
