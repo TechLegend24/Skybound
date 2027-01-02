@@ -85,6 +85,7 @@ func save(_ t: MTLTexture, _ name: String, level: Int = 0) {
         switch t.pixelFormat {
         case hdr: for i in 0..<4 { c[i] = Float(p.load(fromByteOffset: i * 2, as: Float16.self)) }
         case .rg16Float: for i in 0..<2 { c[i] = Float(p.load(fromByteOffset: i * 2, as: Float16.self)) }
+        case .rgba8Unorm: let q = p.load(as: SIMD4<UInt8>.self); c = F4(Float(q.x), Float(q.y), Float(q.z), Float(q.w)) / 255
         case .bgra8Unorm: let q = p.load(as: SIMD4<UInt8>.self); c = F4(Float(q.z), Float(q.y), Float(q.x), Float(q.w)) / 255
         default: c.x = p.load(as: Float.self); c.y = c.x; c.z = c.x }
         v += [c.x, c.y, c.z, c.w]; let show = t.pixelFormat == hdr
@@ -230,7 +231,7 @@ var gpu: [Double] = [], cpu: [Double] = []
 for _ in 0..<3 { let cb = queue.makeCommandBuffer()!, t = Date(); frame(cb); cpu.append(Date().timeIntervalSince(t) * 1000); cb.commit(); cb.waitUntilCompleted(); if let e = cb.error { die("\(e)") }; gpu.append((cb.gpuEndTime - cb.gpuStartTime) * 1000) }
 print("a frame: \(String(format: "%.1f", gpu.min()!)) ms on the graphics chip, \(String(format: "%.2f", cpu.min()!)) ms to ask for it")
 for (t, n) in [(sea, "sea"), (sky, "sky"), (color, "color"), (depth, "depth"), (cloud, "cloud"), (ao, "ao"), (mirror, "mirror"), (airSoft, "air"), (sharp, "post"), (last, "last"), (final, "final"), (planeMap, "shadow")] { save(t, n) }
-save(sea, "sea3", level: 3); save(last, "last2", level: 2)
+save(noise, "noise"); save(noise, "noise3", level: 3); save(sea, "sea3", level: 3); save(last, "last2", level: 2)
 
 // Pictures that come and go on other threads while frames are drawn, as when the land loads.
 DispatchQueue.concurrentPerform(iterations: 400) { i in
